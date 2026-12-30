@@ -44,7 +44,7 @@ Headline: "The preview shows what Finder will show". Text: "Packdrop writes the 
 On the right five tiles in two columns with different heights, all visible without scrolling. Each shows a small working picture of the thing, made of real interface parts, and a short title. It plays once when the page appears, one after the other, and again when the pointer rests on it.
 
 - **Arrange it by hand**: a small Finder window in which app and folder move into place, with a guide line, then the arrow
-- **Any background**: the same small window goes from a color to a picture to Finder's own
+- **Any background**: the same small window goes from a color to Finder's own to a picture
 - **The next version in one click**: `Glider-1.2.dmg` becomes `Glider-1.3.dmg`, the settings stay
 - **Signed for you**: a certificate is chosen, then a seal with a check mark
 - **Also for scripts**: `packdrop build Glider.packdrop` is typed, then the path of the finished image

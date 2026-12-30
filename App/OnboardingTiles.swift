@@ -94,7 +94,7 @@ private struct FeatureTile: View {
         case .arrange:
             MiniFinder(background: .color, height: 125, iconSize: 41, phase: step)
         case .background:
-            MiniFinder(background: step == 0 ? .color : step == 1 ? .picture : .finder,
+            MiniFinder(background: step < 2 ? (step == 0 ? .color : .finder) : .picture,
                        height: 63, iconSize: 26, phase: 3)
         case .versions: versions
         case .signing: signing
@@ -258,17 +258,15 @@ private struct MiniFinder: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack {
-                Text(verbatim: "Glider").font(.system(size: 10, weight: .semibold))
-                HStack(spacing: 4) {
-                    Circle().fill(Color(white: 0.53))
-                    Circle().fill(Color(white: 0.43))
-                    Circle().fill(Color(white: 0.36))
-                }
-                .frame(width: 25, height: 6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 8)
+            HStack(spacing: 4) {
+                Circle().fill(Color(hex: "#F85044"))
+                Circle().fill(Color(hex: "#FFB900"))
+                Circle().fill(Color(hex: "#00BE00"))
+                Text(verbatim: "Glider").font(.system(size: 10, weight: .semibold)).fixedSize().padding(.leading, 5)
+                Spacer(minLength: 0)
             }
+            .frame(height: 6)
+            .padding(.leading, 8)
             .frame(height: 21)
             .background(finderGray)
             GeometryReader { area in
@@ -277,7 +275,7 @@ private struct MiniFinder: View {
                 let guide = phase == 2
 
                 ZStack {
-                    Color(red: 227 / 255, green: 238 / 255, blue: 240 / 255)
+                    Color(hex: "#E3EEF0")
                     landscape.opacity(background == .picture ? 1 : 0)
                     finderGray.opacity(background == .finder ? 1 : 0)
                     Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
@@ -290,13 +288,13 @@ private struct MiniFinder: View {
                     .opacity(guide ? 1 : 0)
                     Image(systemName: "arrow.right")
                         .font(.system(size: iconSize * 0.57, weight: .light))
-                        .foregroundStyle(background == .color ? .black.opacity(0.55) : .white.opacity(0.8))
+                        .foregroundStyle(.black.opacity(0.55))
                         .position(x: width * 0.5, y: center)
-                        .opacity(phase == 3 ? 1 : 0)
+                        .opacity(phase == 3 && background != .finder ? 1 : 0)      // Packdrop draws none there
                     item(Text(verbatim: "Glider"), image: appIcon)
                         .position(x: width * (phase == 0 ? 0.24 : 0.28),
                                   y: center + (phase == 0 ? -18 : 0))
-                    item(Text(verbatim: "Applications"), image: applicationsIcon)
+                    item(Text(verbatim: "Applications"), image: Image(nsImage: PreviewScene.applicationsIcon).resizable())
                         .position(x: width * (phase < 2 ? 0.79 : 0.72),
                                   y: center + (phase < 2 ? 20 : 0))
                 }
@@ -312,8 +310,7 @@ private struct MiniFinder: View {
             .overlay(alignment: .bottom) {
                 name
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(background == .color ? .black.opacity(0.86) : .white)
-                    .shadow(color: background == .picture ? .black : .clear, radius: 2, y: 1)
+                    .foregroundStyle(background == .finder ? .white : .black.opacity(0.86))      // as Finder does
                     .fixedSize()
                     .offset(y: 15)
             }
@@ -333,49 +330,16 @@ private struct MiniFinder: View {
             .padding(iconSize * 0.07)
     }
 
-    private var applicationsIcon: some View {
-        Image(systemName: "folder.fill")
-            .resizable()
-            .scaledToFit()
-            .foregroundStyle(LinearGradient(
-                colors: [Color(red: 0.52, green: 0.74, blue: 0.88), Color(red: 0.25, green: 0.53, blue: 0.73)],
-                startPoint: .top, endPoint: .bottom
-            ))
-            .overlay {
-                Path { mark in
-                    let size = iconSize * 0.31
-                    mark.move(to: CGPoint(x: 0, y: size))
-                    mark.addLine(to: CGPoint(x: size * 0.5, y: 0))
-                    mark.addLine(to: CGPoint(x: size, y: size))
-                    mark.move(to: CGPoint(x: 0, y: size * 0.69))
-                    mark.addLine(to: CGPoint(x: size, y: size * 0.69))
-                }
-                    .stroke(Color(red: 0.12, green: 0.31, blue: 0.49),
-                            style: StrokeStyle(lineWidth: iconSize * 0.049, lineCap: .round, lineJoin: .round))
-                    .frame(width: iconSize * 0.31, height: iconSize * 0.31)
-                    .offset(y: iconSize * 0.055)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: iconSize * 0.17, weight: .bold))
-                    .foregroundStyle(.black.opacity(0.78))
-                    .padding(1.5)
-                    .background(.white, in: .rect(cornerRadius: 2))
-                    .padding(.bottom, iconSize * 0.12)
-            }
-            .padding(iconSize * 0.04)
-    }
-
     private var landscape: some View {
         Canvas { context, size in
             let w = size.width, h = size.height
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
-                Gradient(colors: [Color(red: 0.18, green: 0.31, blue: 0.42),
-                                  Color(red: 0.58, green: 0.71, blue: 0.73)]),
+                Gradient(colors: [Color(red: 0.60, green: 0.80, blue: 0.86),
+                                  Color(red: 0.93, green: 0.95, blue: 0.90)]),
                 startPoint: .zero, endPoint: CGPoint(x: 0, y: h)
             ))
-            context.fill(Path(ellipseIn: CGRect(x: w * 0.6, y: h * 0.16, width: 13, height: 13)),
-                         with: .color(Color(white: 0.87)))
+            context.fill(Path(ellipseIn: CGRect(x: w * 0.47, y: h * 0.08, width: 13, height: 13)),
+                         with: .color(Color(red: 1, green: 0.98, blue: 0.86)))
             let ridge = Path { path in
                 path.move(to: CGPoint(x: 0, y: h * 0.69))
                 path.addLines([
@@ -391,8 +355,8 @@ private struct MiniFinder: View {
                 path.closeSubpath()
             }
             context.fill(ridge, with: .linearGradient(
-                Gradient(colors: [Color(red: 0.26, green: 0.42, blue: 0.45),
-                                  Color(red: 0.08, green: 0.19, blue: 0.22)]),
+                Gradient(colors: [Color(red: 0.62, green: 0.79, blue: 0.75),
+                                  Color(red: 0.74, green: 0.87, blue: 0.80)]),
                 startPoint: CGPoint(x: 0, y: h * 0.3), endPoint: CGPoint(x: 0, y: h)
             ))
         }
