@@ -22,4 +22,5 @@ Only the maintainer can do this. It needs an active membership in the Apple Deve
    If Apple answers that an agreement is missing or has expired, accept it at [developer.apple.com/account](https://developer.apple.com/account).
 4. Check that `spctl -a -vv -t open --context context:primary-signature build/Packdrop-<version>.dmg` says `source=Notarized Developer ID`. Open the image, start the app from it, and check that `grep -ra "$HOME"` finds nothing in the app.
 5. Write the checksum with `cd build && shasum -a 256 Packdrop-<version>.dmg > Packdrop-<version>.dmg.sha256`.
-6. Create a draft release `v<version>` on GitHub with both files and the checksum in the notes. Publish it when everything is right.
+6. Copy the image with `cp Packdrop-<version>.dmg Packdrop.dmg`. The download button on [timoco.de/packdrop](https://timoco.de/packdrop) always gets the file with this name from the latest release, and leads nowhere without it.
+7. Create a draft release `v<version>` on GitHub with all three files and the checksum in the notes. Publish it when everything is right, and try the [direct download](https://github.com/omit2c/Packdrop/releases/latest/download/Packdrop.dmg).
