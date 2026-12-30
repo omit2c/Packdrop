@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      # All at once, the tests of a small machine exceed their time limits.
+      SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH: 3
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --package-path PackdropKit
+      - run: xcodebuild -project Packdrop.xcodeproj -scheme Packdrop -configuration Release -derivedDataPath build build
+      # Only shows that Packdrop can pack itself. Releases are made on the maintainer's Mac, see docs/releasing.md.
+      - run: swift run --package-path PackdropKit packdrop build Packdrop.packdrop --unsigned

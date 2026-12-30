@@ -1,0 +1,42 @@
+name: Problem
+description: Something does not work, or an image looks wrong in Finder
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can read this. Please replace private names and paths. Report security problems [privately](https://github.com/omit2c/Packdrop/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: If the image looks different from the preview, please add a picture of both.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Packdrop
+      description: Packdrop, About Packdrop
+      placeholder: "0.1"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: macOS version and kind of Mac
+      placeholder: macOS 27.3, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Click Show Log after packing, or use --verbose on the command line. The log contains paths and names, so check it first.
+      render: text
