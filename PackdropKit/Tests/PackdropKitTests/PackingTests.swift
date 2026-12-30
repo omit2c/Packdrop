@@ -83,6 +83,15 @@ import Testing
         #expect(try await nothingIsLeft())
         // A tool that runs out of space itself.
         await #expect(throws: PackError.diskFull(needed: nil)) { try await quiet.run("/usr/bin/ditto", [app.path, disk.appending(path: "Tool.app").path]) }
+        try FileManager.default.removeItem(at: disk.appending(path: "Tool.app"))
+        await #expect(throws: PackError.diskFull(needed: nil)) {                    // answers in the language of the Mac
+            try await quiet.run("/usr/bin/hdiutil", ["create", "-verbose", "-srcfolder", app.path, "-fs", "HFS+", "-format", "UDRW", disk.appending(path: "x.dmg").path])
+        }
+        let draft = folder.appending(path: "draft.dmg")
+        try await quiet.run("/usr/bin/hdiutil", ["create", "-srcfolder", app.path, "-fs", "HFS+", "-format", "UDRW", draft.path])
+        await #expect(throws: PackError.diskFull(needed: nil)) {
+            try await quiet.run("/usr/bin/hdiutil", ["convert", "-verbose", draft.path, "-format", "ULMO", "-o", disk.appending(path: "y.dmg").path])
+        }
         try await quiet.run("/usr/bin/hdiutil", ["detach", "-force", disk.path])
     }
 

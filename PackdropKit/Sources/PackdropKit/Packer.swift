@@ -112,7 +112,7 @@ public struct Packer: Sendable {
             try await picture.write(to: content.appending(path: ".background/background.tiff"), workFolder: work, runner: runner)
         }
         try Data(count: 8196).write(to: content.appending(path: ".DS_Store"))          // keeps room for the layout
-        try await runner.run("/usr/bin/hdiutil", ["create", "-srcfolder", content.path, "-volname", volume, "-fs", "HFS+", "-format", "UDRW", draft.path])
+        try await runner.run("/usr/bin/hdiutil", ["create", "-verbose", "-srcfolder", content.path, "-volname", volume, "-fs", "HFS+", "-format", "UDRW", draft.path])
         try files.removeItem(at: content)
 
         report(.step(.layout))
@@ -124,7 +124,7 @@ public struct Packer: Sendable {
 
         report(.step(.compress))
         let image = work.appending(path: "finished.dmg")
-        try await runner.run("/usr/bin/hdiutil", ["convert", draft.path, "-format", "ULMO", "-o", image.path])
+        try await runner.run("/usr/bin/hdiutil", ["convert", "-verbose", draft.path, "-format", "ULMO", "-o", image.path])
         try files.removeItem(at: draft)
 
         if let certificate {

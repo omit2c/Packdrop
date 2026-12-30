@@ -23,8 +23,9 @@ struct ToolRunner: Sendable {
         let text = ToolRunner.redact(output.trimmingCharacters(in: .whitespacesAndNewlines))
         if !text.isEmpty { log(text) }
         try Task.checkCancellation()
-        // ditto says so, but ends with status 0.
-        if output.localizedCaseInsensitiveContains("no space left on device") { throw PackError.diskFull(needed: nil) }
+        // ditto says so, but ends with status 0. hdiutil says it in the language of the Mac, but -verbose adds
+        // the number of the error, and 28 is ENOSPC.
+        if output.localizedCaseInsensitiveContains("no space left on device") || output.contains(/hdiutil: \w+: returning 28\b/) { throw PackError.diskFull(needed: nil) }
         guard status == 0 else {
             log("\(name) ended with status \(status)")
             throw Failure(tool: name, status: status, output: text)

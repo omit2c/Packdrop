@@ -23,5 +23,6 @@ Measured on macOS 27.3 with windows captured from the screen. Not checked on mac
 | `ShowTabView` | Must be false in the file. People who show the tab bar in all Finder windows see it anyway, and lose 36 pt at the bottom |
 | Same volume name mounted twice | The alias finds the background on the first disk |
 | `ditto` on a full disk | Prints an error but ends with status 0 |
+| `hdiutil` on a full disk | Says so in the language of the Mac. Only `-verbose` adds the error number (28) |
 | Images mounted and ejected in quick succession | Finder sometimes (1 of 14) opens a list view instead. This also happens with layouts Finder wrote itself |
 | `background picture` in AppleScript | Fails with an error, also for Finder's own layouts. It says nothing about the picture |
