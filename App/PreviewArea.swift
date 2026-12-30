@@ -8,15 +8,15 @@ struct PreviewArea: View {
     let isDark: Bool, isTargeted: Bool
     let commit: () -> Void, chooseApp: () -> Void
 
-    /// The size when a drag of the corner started. The scale stays put meanwhile, or the corner would run away.
-    @State private var frozen: Project.Size?
+    /// How it was when a drag of the corner started. The scale stays put meanwhile, or the corner would run away.
+    @State private var frozen: Project?
 
     var body: some View {
         VStack(spacing: 0) {
             GeometryReader { area in
-                let size = frozen ?? project.window, margin = 36.0
+                let size = (frozen ?? project).window, margin = 36.0
                 let scale = max(0.1, min(1, (area.size.width - 2 * margin) / Double(size.width), (area.size.height - 2 * margin) / (Double(size.height) + WindowLayout.titleBar)))
-                FinderWindow(project: $project, scene: scene, isDark: isDark, frozen: $frozen, commit: commit, chooseApp: chooseApp)
+                FinderWindow(project: $project, scene: scene, isDark: isDark, scale: scale, frozen: $frozen, commit: commit, chooseApp: chooseApp)
                     .frame(width: Double(project.window.width), height: Double(project.window.height) + WindowLayout.titleBar)
                     .scaleEffect(scale)
                     .frame(width: area.size.width, height: area.size.height)
@@ -60,7 +60,8 @@ private struct FinderWindow: View {
     @Binding var project: Project
     let scene: PreviewScene
     let isDark: Bool
-    @Binding var frozen: Project.Size?
+    let scale: Double
+    @Binding var frozen: Project?
     let commit: () -> Void, chooseApp: () -> Void
 
     enum Icon: Hashable { case app, applications }
@@ -131,9 +132,11 @@ private struct FinderWindow: View {
             .contentShape(.circle.inset(by: -6))
             .pointerStyle(.frameResize(position: .bottomTrailing))
             .gesture(DragGesture(coordinateSpace: .global).onChanged { drag in
-                if frozen == nil { frozen = project.window }
-                guard let old = frozen else { return }
-                project.resize(width: old.width + Int(drag.translation.width) * 2, height: old.height + Int(drag.translation.height) * 2)
+                if frozen == nil { frozen = project }
+                guard var new = frozen else { return }
+                // Twice, because the window stays centered and grows on both sides.
+                new.resize(width: new.window.width + Int(drag.translation.width * 2 / scale), height: new.window.height + Int(drag.translation.height * 2 / scale))
+                project = new
             }.onEnded { _ in frozen = nil; commit() })
             .accessibilityHidden(true)                      // the inspector has fields for the size
     }

@@ -398,13 +398,13 @@
         }
       }
     },
-    "Finder writes names in black on every background.": {
+    "Finder writes names in black on colors and pictures.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Finder schreibt Namen auf jedem Hintergrund schwarz."
+            "value": "Auf Farben und Bildern zeigt der Finder die Namen schwarz an."
           }
         }
       }

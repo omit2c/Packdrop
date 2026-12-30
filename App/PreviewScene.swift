@@ -10,6 +10,7 @@ import SwiftUI
     private(set) var background: CGImage?
     private(set) var namesAreReadable = true
     private(set) var problem: LocalizedStringResource?
+    @ObservationIgnored private var built: Date?
     @ObservationIgnored private var picture: BackgroundPicture?
 
     /// The name as this Mac's Finder shows it, with or without ".app".
@@ -19,7 +20,11 @@ import SwiftUI
         problem = nil
         do {
             let current = try Packer(project: project, base: base).appInfo()
-            if current != app || icon == nil { icon = NSWorkspace.shared.icon(forFile: current.url.path) }
+            // A new build can have the same version and another icon. Signing it touches this file.
+            let signature = current.url.appending(path: "Contents/_CodeSignature/CodeResources")
+            let stamp = (try? FileManager.default.attributesOfItem(atPath: signature.path))?[.modificationDate] as? Date
+            if current != app || icon == nil || stamp != built { icon = NSWorkspace.shared.icon(forFile: current.url.path) }
+            built = stamp
             app = current
         } catch {
             (app, icon) = (nil, nil)

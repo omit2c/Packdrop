@@ -129,9 +129,22 @@ public struct Project: Codable, Equatable, Sendable {
     /// Rewrites the paths after the project file has moved from one folder to another.
     public mutating func rebase(from old: URL, to new: URL) {
         func move(_ path: String) -> String { path.isEmpty ? path : Project.relative(Project.resolve(path, base: old), to: new) }
-        app = move(app); output = move(output)
+        // Without an app there is no folder for the image yet, only the name.
+        if !app.isEmpty { app = move(app); output = move(output) }
         if case .picture(let path) = background { background = .picture(move(path)) }
     }
+
+    /// The folder part of `output`, with "/" at the end, or nothing for the folder of the project file.
+    public var outputFolder: String {
+        get { output.lastIndex(of: "/").map { String(output[...$0]) } ?? "" }
+        set { output = (newValue.isEmpty || newValue.hasSuffix("/") ? newValue : newValue + "/") + outputName }
+    }
+    public var outputName: String {
+        get { String(output.dropFirst(outputFolder.count)) }
+        set { output = outputFolder + newValue }
+    }
+
+    public var hasRelativePaths: Bool { !app.isEmpty && !app.hasPrefix("/") }
 
     // MARK: {name} and {version}
 

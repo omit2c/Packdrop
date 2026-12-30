@@ -11,7 +11,8 @@ struct MainView: View {
     @State private var scene = PreviewScene()
     @State private var job: PackingJob?
     @State private var identity: Identity?
-    @State private var asksToReplace = false
+    /// The file somebody is asked about. Only this one may be replaced.
+    @State private var existing: URL?
     @State private var problem: LocalizedStringResource?
     @State private var showsInspector = true
     @State private var isTargeted = false
@@ -32,12 +33,15 @@ struct MainView: View {
             .toolbar { toolbar }
             .dropDestination(for: URL.self) { urls, _ in take(urls) } isTargeted: { isTargeted = $0 }
             .task(id: PreviewScene.Input(project: shown, base: base, isActive: isActive)) { await scene.update(shown, base: base) }
+            .onAppear(perform: adoptDuplicate)
             .onChange(of: file) { old, new in follow(from: old, to: new) }
+            .onChange(of: isActive, initial: true) { if isActive, let file { Self.lastFolder = file.deletingLastPathComponent() } }
             .focusedSceneValue(\.projectActions, ProjectActions(chooseApp: chooseApp, create: scene.app == nil ? nil : { create() }))
             .sheet(item: $job) { PackingSheet(job: $0) }
-            .confirmationDialog(Text("“\(outputName)” already exists. Do you want to replace it?"), isPresented: $asksToReplace) {
-                Button("Replace", role: .destructive) { create(overwrite: true) }
-            } message: { Text("The old image can’t be restored.") }
+            .confirmationDialog(Text("“\(existing?.lastPathComponent ?? "")” already exists. Do you want to replace it?"),
+                                isPresented: Binding { existing != nil } set: { if !$0 { existing = nil } }, presenting: existing) { file in
+                Button("Replace", role: .destructive) { create(replacing: file) }
+            } message: { _ in Text("The old image can’t be restored.") }
             .alert(Text(problem ?? ""), isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {}
     }
 
@@ -80,7 +84,7 @@ struct MainView: View {
             do {
                 let app = try AppInfo(url: url)
                 // Only for the first app. Later ones keep the folder that was chosen.
-                if project.app.isEmpty { changed.output = Project.relative(Self.outputFolder(for: app.url), to: base) + "/" + changed.output }
+                if project.app.isEmpty { changed.outputFolder = Project.relative(Self.outputFolder(for: app.url), to: base) }
                 changed.app = Project.relative(app.url, to: base)
             } catch { problem = (error as? PackError)?.message; return false }
         } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
@@ -108,25 +112,30 @@ struct MainView: View {
         moved.rebase(from: old?.deletingLastPathComponent() ?? root, to: new.deletingLastPathComponent())
         guard moved != project else { return }
         project = moved
-        // Right away, or the first saved version would have the long paths in it.
-        DispatchQueue.main.async { NSApp.sendAction(#selector(NSDocument.save(_:)), to: nil, from: nil) }
+        // Right away, because the file was written with the old paths a moment ago.
+        DispatchQueue.main.async { NSDocumentController.shared.document(for: new)?.save(nil) }
+    }
+
+    private static var lastFolder: URL?
+
+    /// "Duplicate" makes a project without a file. Its paths still start at the original, which was in front until now.
+    private func adoptDuplicate() {
+        guard file == nil, project.hasRelativePaths, let folder = Self.lastFolder else { return }
+        project.rebase(from: folder, to: base)
     }
 
     // MARK: Create
 
-    private var outputName: String {
-        scene.app.flatMap { try? Packer(project: project, base: base).outputURL(for: $0).lastPathComponent } ?? ""
-    }
-
-    private func create(overwrite: Bool = false) {
+    private func create(replacing approved: URL? = nil) {
         commit()
         // A text field may still hold what was typed last.
         NSApp.keyWindow?.makeFirstResponder(nil)
         DispatchQueue.main.async {
-            let packer = Packer(project: project, base: base, overwrite: overwrite, identity: project.signingIdentity == identity?.name ? identity : nil)
+            var packer = Packer(project: project, base: base, identity: project.signingIdentity == identity?.name ? identity : nil)
             do {
                 let output = try packer.outputURL(for: try packer.appInfo())
-                if !overwrite, FileManager.default.fileExists(atPath: output.path) { asksToReplace = true; return }
+                packer.overwrite = output == approved
+                if !packer.overwrite, FileManager.default.fileExists(atPath: output.path) { existing = output; return }
                 job = PackingJob(packer, name: output.lastPathComponent)
             } catch { problem = (error as? PackError)?.message }
         }

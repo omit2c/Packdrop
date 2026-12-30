@@ -12,6 +12,7 @@ struct Inspector: View {
     let commit: () -> Void, chooseApp: () -> Void
 
     @State private var identities: [Identity] = []
+    @State private var isSliding = false
 
     var body: some View {
         Form {
@@ -23,8 +24,14 @@ struct Inspector: View {
         .formStyle(.grouped)
         .task {
             identities = (try? await Identity.all()) ?? []
-            identity = project.signingIdentity.flatMap { try? Identity.find($0, in: identities) }
+            findIdentity()
         }
+        .onChange(of: project.signingIdentity) { findIdentity() }      // also after undo
+    }
+
+    private func findIdentity() {
+        guard identity?.name != project.signingIdentity else { return }
+        identity = project.signingIdentity.flatMap { try? Identity.find($0, in: identities) }
     }
 
     // MARK: App
@@ -40,10 +47,10 @@ struct Inspector: View {
             if let app {
                 TextField("Volume", text: text(\.volumeName, app))
                 TextField("File", text: Binding {
-                    text(\.output, app).wrappedValue.components(separatedBy: "/").last ?? ""
+                    Project.fill(project.outputName, name: app.name, version: app.version)
                 } set: { name in
                     // "/" would be another folder.
-                    project.output = folder + Project.template(from: name.replacingOccurrences(of: "/", with: "-"), name: app.name, version: app.version)
+                    project.outputName = Project.template(from: name.replacingOccurrences(of: "/", with: "-"), name: app.name, version: app.version)
                 })
                 LabeledContent("Save in") {
                     Button(action: chooseFolder) { Text(verbatim: outputFolder.lastPathComponent).lineLimit(1).truncationMode(.middle) }
@@ -59,16 +66,12 @@ struct Inspector: View {
             set: { project[keyPath: field] = Project.template(from: $0, name: app.name, version: app.version) }
     }
 
-    /// The part of the output path before the file name.
-    private var folder: String { project.output.lastIndex(of: "/").map { String(project.output[...$0]) } ?? "" }
-    private var outputFolder: URL { Project.resolve(folder.isEmpty ? "." : folder, base: base) }
+    private var outputFolder: URL { Project.resolve(project.outputFolder.isEmpty ? "." : project.outputFolder, base: base) }
 
     private func chooseFolder() {
         let panel = NSOpenPanel()
         (panel.canChooseDirectories, panel.canChooseFiles, panel.canCreateDirectories, panel.directoryURL) = (true, false, true, outputFolder)
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        let path = Project.relative(url, to: base)
-        project.output = (path.isEmpty ? "" : path + (path.hasSuffix("/") ? "" : "/")) + project.output.dropFirst(folder.count)
+        if panel.runModal() == .OK, let url = panel.url { project.outputFolder = Project.relative(url, to: base) }
     }
 
     // MARK: Window
@@ -91,8 +94,11 @@ struct Inspector: View {
     private func slider(_ title: LocalizedStringKey, _ field: WritableKeyPath<Project, Int>, _ range: ClosedRange<Int>, step: Double) -> some View {
         LabeledContent(title) {
             HStack {
-                Slider(value: Binding { Double(live[keyPath: field]) } set: { live[keyPath: field] = Int($0) },
-                       in: Double(range.lowerBound)...Double(range.upperBound), step: step) { Text(title) } onEditingChanged: { if !$0 { commit() } }
+                Slider(value: Binding { Double(live[keyPath: field]) } set: {
+                    // Arrow keys and VoiceOver do not start a drag.
+                    if isSliding { live[keyPath: field] = Int($0) } else { project[keyPath: field] = Int($0) }
+                },
+                       in: Double(range.lowerBound)...Double(range.upperBound), step: step) { Text(title) } onEditingChanged: { isSliding = $0; if !$0 { commit() } }
                     .labelsHidden()
                 Text(live[keyPath: field], format: .number).monospacedDigit().foregroundStyle(.secondary).frame(width: 28, alignment: .trailing)
             }
@@ -147,7 +153,7 @@ struct Inspector: View {
                 Toggle("Arrow", isOn: $project.arrow)
                 Toggle(isOn: $project.namePlates) {
                     Text("Light plates behind names")
-                    Text("Finder writes names in black on every background.")
+                    Text("Finder writes names in black on colors and pictures.")
                 }
             }
         } header: {

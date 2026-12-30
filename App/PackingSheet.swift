@@ -46,7 +46,7 @@ import SwiftUI
         task?.cancel()
     }
 
-    func cancelAndWait() async { cancel(); await task?.value }
+    func wait() async { await task?.value }
 }
 
 struct PackingSheet: View {

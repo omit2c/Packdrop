@@ -82,6 +82,12 @@ import Testing
         project.rebase(from: URL(filePath: "/"), to: URL(filePath: "/Users/a/repo/"))
         #expect(project.app == "../build/A.app" && project.output == "../dist/{name}.dmg")
         #expect(Project.resolve(project.app, base: URL(filePath: "/Users/a/repo/")).path == "/Users/a/build/A.app")
+        project.outputFolder = ""
+        #expect(project.output == "{name}.dmg")
+        project.outputFolder = "../x"; project.outputName = "b.dmg"
+        #expect(project.output == "../x/b.dmg")
+        var empty = Project(); empty.rebase(from: URL(filePath: "/"), to: URL(filePath: "/Users/a/repo/"))
+        #expect(empty == Project())
         #expect(Project.relative(URL(filePath: "/Volumes/X/A.app"), to: URL(filePath: "/Volumes/Y/")) == "/Volumes/X/A.app")
     }
 }

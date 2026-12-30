@@ -42,7 +42,8 @@ struct ProjectDocument: FileDocument {
         let jobs = PackingJob.running
         guard !jobs.isEmpty else { return .terminateNow }
         Task {
-            for job in jobs { await job.cancelAndWait() }
+            for job in jobs { job.cancel() }                // all at once, or the last one could still finish
+            for job in jobs { await job.wait() }
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
