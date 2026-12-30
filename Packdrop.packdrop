@@ -1,0 +1,4 @@
+{
+  "app" : "build/Build/Products/Release/Packdrop.app",
+  "output" : "build/{name}-{version}.dmg"
+}
