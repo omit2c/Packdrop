@@ -25,10 +25,9 @@ Save the project to keep the settings. For the next version, open it and click *
 You need macOS 15 or later. Packdrop was only used on a Mac with Apple silicon and macOS 27.3 so far. The download also contains a version for Intel Macs, which nobody has tried yet.
 
 1. Download the disk image from the [latest release](https://github.com/omit2c/Packdrop/releases/latest) and open it.
-2. Drag Packdrop onto the Applications folder next to it. Then open Packdrop from your Applications folder. macOS blocks this the first time. Click **Done**, not **Move to Trash**.
-3. Open **System Settings**, then **Privacy & Security**. Scroll down to the message about Packdrop, click **Open Anyway** and confirm. You only do this once.
+2. Drag Packdrop onto the Applications folder next to it. Then open Packdrop from your Applications folder.
 
-macOS blocks Packdrop because this release is signed with a Developer ID, but not notarized. That means Apple has not checked it for malware. If you do not want to allow it, [build Packdrop yourself](#build). Only allow a copy that comes from the releases of this repository. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.dmg` shows the one of your download.
+Packdrop is signed with a Developer ID and notarized by Apple. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.1.dmg` shows the one of your download.
 
 ## Command line
 
