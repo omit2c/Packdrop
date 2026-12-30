@@ -4,9 +4,10 @@ import UniformTypeIdentifiers
 
 @main struct PackdropApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+    @AppStorage("WelcomeFinished") private var welcomeFinished = false
 
     init() {
-        // Start with an empty window to drop an app on, not with a panel to open files.
+        // After welcome, launch into an empty project instead of the Open panel.
         UserDefaults.standard.register(defaults: ["NSShowAppCentricOpenPanelInsteadOfUntitledFile": false])
     }
 
@@ -18,8 +19,18 @@ import UniformTypeIdentifiers
         .commands {
             CommandGroup(replacing: .appInfo) { AboutCommand() }
             CommandGroup(after: .saveItem) { ProjectCommands() }
+            CommandGroup(after: .help) { WelcomeCommand(delegate: delegate) }
             InspectorCommands()
         }
+
+        Window("Welcome to Packdrop", id: OnboardingWindow.id) {
+            OnboardingWindow(delegate: delegate)
+                .preferredColorScheme(.dark)
+        }
+        .windowStyle(.hiddenTitleBar).windowResizability(.contentSize).defaultPosition(.center)
+        .defaultLaunchBehavior(welcomeFinished ? .suppressed : .presented)
+        .restorationBehavior(.disabled)
+        .commandsRemoved()
 
         Window("About Packdrop", id: AboutView.window) { AboutView() }
             .windowStyle(.hiddenTitleBar).windowResizability(.contentSize).defaultPosition(.center)
@@ -33,7 +44,7 @@ struct ProjectDocument: FileDocument {
     static let readableContentTypes = [UTType(exportedAs: "io.github.omit2c.packdrop.project", conformingTo: .json)]
     var project = Project()
 
-    init() {}
+    init(project: Project = Project()) { self.project = project }
     init(configuration: ReadConfiguration) throws {
         project = try Project(json: configuration.file.regularFileContents ?? Data())
     }
@@ -43,8 +54,12 @@ struct ProjectDocument: FileDocument {
 }
 
 /// Lets a running job eject its disks before the app quits.
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor @Observable final class AppDelegate: NSObject, NSApplicationDelegate {
+    var welcomeSession = UUID()
+    private(set) var isTerminating = false
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        isTerminating = true
         let jobs = PackingJob.running
         guard !jobs.isEmpty else { return .terminateNow }
         Task {
@@ -53,6 +68,18 @@ struct ProjectDocument: FileDocument {
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
+    }
+}
+
+private struct WelcomeCommand: View {
+    let delegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("Welcome to Packdrop") {
+            delegate.welcomeSession = UUID()
+            openWindow(id: OnboardingWindow.id)
+        }
     }
 }
 

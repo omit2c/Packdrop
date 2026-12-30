@@ -82,10 +82,7 @@ struct MainView: View {
         var changed = project
         if url.pathExtension.lowercased() == "app" {
             do {
-                let app = try AppInfo(url: url)
-                // Only for the first app. Later ones keep the folder that was chosen.
-                if project.app.isEmpty { changed.outputFolder = Project.relative(Self.outputFolder(for: app.url), to: base) }
-                changed.app = Project.relative(app.url, to: base)
+                try changed.takeApp(at: url, base: base)
             } catch { problem = (error as? PackError)?.message; return false }
         } else if UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true {
             changed.background = .picture(Project.relative(url, to: base))
@@ -95,13 +92,6 @@ struct MainView: View {
         }
         project = changed
         return true
-    }
-
-    /// Next to the app, unless it is installed.
-    private static func outputFolder(for app: URL) -> URL {
-        let folder = app.deletingLastPathComponent()
-        let isInstalled = folder.path.hasPrefix("/Applications") || !FileManager.default.isWritableFile(atPath: folder.path)
-        return isInstalled ? .downloadsDirectory : folder
     }
 
     /// Paths start at the project file, so they change when it is saved somewhere else.
@@ -142,12 +132,30 @@ struct MainView: View {
     }
 }
 
+extension Project {
+    mutating func takeApp(at url: URL, base: URL) throws {
+        guard url.pathExtension.lowercased() == "app" else { throw PackError.notAnApp(url.lastPathComponent) }
+        let bundle = try AppInfo(url: url)
+        // Keep the output folder when replacing an app.
+        if app.isEmpty {
+            let folder = bundle.url.deletingLastPathComponent()
+            let isInstalled = folder.path.hasPrefix("/Applications") || !FileManager.default.isWritableFile(atPath: folder.path)
+            outputFolder = Self.relative(isInstalled ? .downloadsDirectory : folder, to: base)
+        }
+        app = Self.relative(bundle.url, to: base)
+    }
+}
+
 extension View {
     /// The one main button.
     @ViewBuilder func prominent() -> some View {
         if #available(macOS 26, *) { buttonStyle(.glassProminent).buttonBorderShape(.capsule) } else { buttonStyle(.borderedProminent) }
     }
-    @ViewBuilder func glass() -> some View {
-        if #available(macOS 26, *) { buttonStyle(.glass).buttonBorderShape(.capsule) } else { buttonStyle(.bordered) }
+    @ViewBuilder func glass(shape: ButtonBorderShape? = nil) -> some View {
+        if #available(macOS 26, *) {
+            buttonStyle(.glass).buttonBorderShape(shape ?? .capsule)
+        } else {
+            buttonStyle(.bordered).buttonBorderShape(shape ?? .automatic)
+        }
     }
 }

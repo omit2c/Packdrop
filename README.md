@@ -7,7 +7,9 @@ Turns a finished Mac app into a good-looking disk image. For developers who dist
   <img src="docs/images/app-light.png" alt="Packdrop with a preview of the Finder window for Glider on the left and the settings on the right">
 </picture>
 
-1. Drop a `.app` on the window. Name, version and file name are filled in.
+On the first launch, the welcome window lets you choose an app, open a project, or start empty. To see it again, choose **Help → Welcome to Packdrop**.
+
+1. Drop a `.app` on the project window. Name, version and file name are filled in.
 2. Drag the icons, choose a color or a picture, or leave everything as it is.
 3. Click **Create**.
 
