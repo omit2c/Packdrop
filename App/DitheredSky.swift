@@ -95,7 +95,7 @@ struct DitheredSky {
         let rise = ease(1.3, 2.12, t)
         let recoil = 17 * Self.response(t - Self.impact, decay: 11, frequency: 25)
         let dip = Self.catches.reduce(0.0) {
-            $0 + 2.7 * Self.response(t - $1.end + 0.085, decay: 16, frequency: 31)
+            $0 + 1.9 * Self.response(t - $1.end + 0.085, decay: 16, frequency: 31)
         }
         let trayY = 758 + (326 - 758) * rise
         let iconY = Self.height * Self.iconHeight
@@ -185,11 +185,12 @@ struct DitheredSky {
     private static func drawDrift(_ ctx: CGContext, _ t: Double) {
         for i in 0..<8 {
             let speed = Double(8 + i % 4 * 3)
-            let lane = [65.0, 153, 241, 322, 673, 755, 852, 936][i]
+            let lane = [46.0, 92, 138, 180, 820, 862, 908, 954][i]      // beside the text
             let x = lane + 9 * sin(t * 0.25 + Double(i))
             let y = (Double((i * 193) % 576) + (t - 3.85) * speed + 70).truncatingRemainder(dividingBy: height + 90) - 45
             let flight = rain[i]
-            drawSprite(ctx, flight, x: x, y: y, u: t * 0.09, span: 27 + Double(i % 3) * 7)
+            // Gone before the buttons.
+            drawSprite(ctx, flight, x: x, y: y, u: t * 0.09, span: (27 + Double(i % 3) * 7) * (1 - ease(430, 530, y)))
         }
     }
 
@@ -220,7 +221,7 @@ struct DitheredSky {
         var seed = Seed()
         return (0..<3).flatMap { depth in
             let lanes = [11, 8, 5][depth]
-            return (0..<(lanes * (depth == 2 ? 2 : 3))).map { i in
+            return (0..<(lanes * 2)).map { i in
                 let lane = (i * [7, 5, 3][depth] + i / lanes) % lanes
                 let row = i / lanes
                 let jitter = (seed.next() - 0.5) * (depth == 2 ? 0.24 : 0.60)
@@ -237,12 +238,12 @@ struct DitheredSky {
 
     private static let catches: [Flight] = {
         var seed = Seed()
-        return (0..<16).map { i in
+        return (0..<34).map { i in
             let depth = i % 3 == 0 ? 0 : 1
-            let end = 2.08 + Double(i) * 0.073
-            let lane = (i * 7) % 16
-            let opening = 740 - Double(i) * 34
-            let x = width / 2 + (Double(lane) / 15 - 0.5) * opening
+            let end = 1.98 + Double(i) * 0.036
+            let lane = (i * 13) % 34
+            let opening = 1060 - Double(i) * 23
+            let x = width / 2 + (Double(lane) / 33 - 0.5) * opening
             return Flight(i + 27, depth: depth, start: end - (1.02 - 0.15 * seed.next()), end: end,
                           x: x, slant: Double((i * 5) % 9 - 4) * 17, span: 57 + 43 * seed.next(), seed: &seed)
         }

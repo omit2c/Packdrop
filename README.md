@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/welcome.png">
+  <img src="docs/images/welcome.gif" alt="Apps, folders and Finder windows fall into a tray, which becomes the Packdrop app icon">
+</picture>
+
 # Packdrop
 
 Turns a finished Mac app into a good-looking disk image. For developers who distribute apps outside the App Store.
