@@ -99,9 +99,7 @@ private struct FinderWindow: View {
 
     private var titleBar: some View {
         HStack(spacing: 9) {
-            ForEach([Color(red: 1, green: 0.37, blue: 0.34), Color(red: 1, green: 0.74, blue: 0.18), Color(red: 0.16, green: 0.78, blue: 0.25)], id: \.self) {
-                Circle().fill($0).frame(width: 14, height: 14)
-            }
+            ForEach(WindowButton.all, id: \.top) { $0 }
             Image(systemName: "externaldrive.fill").foregroundStyle(.secondary).padding(.leading, 7)
             Text(volumeName).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             Spacer()
@@ -222,6 +220,37 @@ private struct FinderWindow: View {
         let old = project[icon]
         project[icon] = .init(x: old.x + x, y: old.y + y)
         commit()
+    }
+}
+
+/// Close, minimize or zoom, drawn like the glass buttons of macOS 27. The real ones would turn gray whenever our window is inactive.
+private struct WindowButton: View {
+    /// Light windows: a gradient with a dark rim at the sides. Dark windows: one color with a glow below the middle and a bright rim at top and bottom.
+    let top, bottom, side: String
+    let base, glow, edge: String
+    @Environment(\.colorScheme) private var scheme
+
+    static let all = [
+        WindowButton(top: "#FF6C62", bottom: "#F88C84", side: "#CC0000", base: "#F85044", glow: "#EE695F", edge: "#FFAAA5"),
+        WindowButton(top: "#FFB828", bottom: "#FFD24B", side: "#A51400", base: "#FFB900", glow: "#FFCD32", edge: "#FFF05A"),
+        WindowButton(top: "#5CCD28", bottom: "#9BDE7D", side: "#005A00", base: "#00BE00", glow: "#50C341", edge: "#82F578"),
+    ]
+
+    var body: some View {
+        if scheme == .dark {
+            Circle().fill(RadialGradient(colors: [Color(hex: glow), Color(hex: base)], center: UnitPoint(x: 0.5, y: 0.76), startRadius: 1.5, endRadius: 5))
+                .overlay { rim([Color(hex: edge), Color(hex: edge).opacity(0.1), Color(hex: edge)]) }
+                .frame(width: 14, height: 14)
+        } else {
+            Circle().fill(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .top, endPoint: .bottom))
+                .overlay { rim([Color(hex: side).opacity(0.15), Color(hex: side), Color(hex: side).opacity(0.15)]) }
+                .frame(width: 14, height: 14)
+                .shadow(color: Color(hex: top).opacity(0.25), radius: 1.5, y: 1.5)
+        }
+    }
+
+    private func rim(_ colors: [Color]) -> some View {
+        Circle().strokeBorder(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
     }
 }
 
