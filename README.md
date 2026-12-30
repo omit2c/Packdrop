@@ -2,11 +2,26 @@
 
 Turns a finished Mac app into a good-looking disk image. For developers who distribute apps outside the App Store.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
+  <img src="docs/images/app-light.png" alt="Packdrop with a preview of the Finder window for Glider on the left and the settings on the right">
+</picture>
+
 1. Drop a `.app` on the window. Name, version and file name are filled in.
 2. Drag the icons, choose a color or a picture, or leave everything as it is.
 3. Click **Create**.
 
 Save the project to keep the settings. For the next version, open it and click **Create** again.
+
+## Install
+
+You need macOS 15 or later. Packdrop was only used on a Mac with Apple silicon and macOS 27.3 so far. The download also contains a version for Intel Macs, which nobody has tried yet.
+
+1. Download the disk image from the [latest release](https://github.com/omit2c/Packdrop/releases/latest) and open it.
+2. Drag Packdrop onto the Applications folder next to it. Then open Packdrop from your Applications folder. macOS blocks this the first time. Click **Done**, not **Move to Trash**.
+3. Open **System Settings**, then **Privacy & Security**. Scroll down to the message about Packdrop, click **Open Anyway** and confirm. You only do this once.
+
+macOS blocks Packdrop because this release is signed with a Developer ID, but not notarized. That means Apple has not checked it for malware. If you do not want to allow it, [build Packdrop yourself](#build). Only allow a copy that comes from the releases of this repository. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.dmg` shows the one of your download.
 
 ## Command line
 
@@ -45,3 +60,7 @@ Open `Packdrop.xcodeproj` in Xcode 27 or later. To sign, create `Config/Local.xc
 Run the tests with `swift test --package-path PackdropKit`. They need no certificate.
 
 How Finder reads a layout, with everything that was measured: [docs/finder.md](docs/finder.md)
+
+## License
+
+[MIT](LICENSE). Packdrop follows file formats that two other projects worked out, see [THIRD-PARTY.md](THIRD-PARTY.md).
