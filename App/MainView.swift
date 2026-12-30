@@ -136,7 +136,7 @@ struct MainView: View {
 extension View {
     /// The one main button.
     @ViewBuilder func prominent() -> some View {
-        if #available(macOS 26, *) { buttonStyle(.glassProminent) } else { buttonStyle(.borderedProminent) }
+        if #available(macOS 26, *) { buttonStyle(.glassProminent).buttonBorderShape(.capsule) } else { buttonStyle(.borderedProminent) }
     }
     @ViewBuilder func glass() -> some View {
         if #available(macOS 26, *) { buttonStyle(.glass).buttonBorderShape(.capsule) } else { buttonStyle(.bordered) }
