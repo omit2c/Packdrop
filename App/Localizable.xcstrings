@@ -13,6 +13,28 @@
         }
       }
     },
+    "About Packdrop": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über Packdrop"
+          }
+        }
+      }
+    },
+    "Acknowledgements": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danksagungen"
+          }
+        }
+      }
+    },
     "Add Light Plates": {
       "extractionState": "manual",
       "localizations": {
@@ -442,6 +464,17 @@
         }
       }
     },
+    "GitHub": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub"
+          }
+        }
+      }
+    },
     "Height": {
       "extractionState": "manual",
       "localizations": {
@@ -493,6 +526,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "License of both projects": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenz beider Projekte"
           }
         }
       }
@@ -658,6 +702,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Packdrop kann nicht in den Ordner %@ schreiben."
+          }
+        }
+      }
+    },
+    "Packdrop follows the Finder file formats that these projects worked out.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packdrop folgt den Dateiformaten des Finders, die diese Projekte entschlüsselt haben."
           }
         }
       }
@@ -1080,6 +1135,17 @@
         }
       }
     },
+    "Turns a finished Mac app into a good‑looking disk image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macht aus einer fertigen Mac-App ein schönes Disk-Image."
+          }
+        }
+      }
+    },
     "Version %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1087,6 +1153,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ (%2$@)"
           }
         }
       }

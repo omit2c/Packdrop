@@ -16,9 +16,15 @@ import UniformTypeIdentifiers
         }
         .defaultSize(width: 1120, height: 700)
         .commands {
+            CommandGroup(replacing: .appInfo) { AboutCommand() }
             CommandGroup(after: .saveItem) { ProjectCommands() }
             InspectorCommands()
         }
+
+        Window("About Packdrop", id: AboutView.window) { AboutView() }
+            .windowStyle(.hiddenTitleBar).windowResizability(.contentSize).defaultPosition(.center)
+            .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
+            .commandsRemoved()                              // it belongs in the app menu only
     }
 }
 
@@ -48,6 +54,11 @@ struct ProjectDocument: FileDocument {
         }
         return .terminateLater
     }
+}
+
+private struct AboutCommand: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View { Button("About Packdrop") { openWindow(id: AboutView.window) } }
 }
 
 /// The front window's actions, for the menu bar.
