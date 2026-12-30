@@ -57,6 +57,17 @@
         }
       }
     },
+    "App Icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Symbol"
+          }
+        }
+      }
+    },
     "App icon": {
       "extractionState": "manual",
       "localizations": {
@@ -416,6 +427,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Datei"
+          }
+        }
+      }
+    },
+    "Finder shows this icon in the sidebar and on the desktop while the image is open.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Finder zeigt dieses Symbol in der Seitenleiste und auf dem Schreibtisch, solange das Image geöffnet ist."
           }
         }
       }
@@ -1069,6 +1091,17 @@
         }
       }
     },
+    "The volume icon “%@” is missing or can’t be read.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Volume-Symbol „%@“ fehlt oder ist nicht lesbar."
+          }
+        }
+      }
+    },
     "The volume name or the file name is empty or too long, or contains forbidden characters.": {
       "extractionState": "manual",
       "localizations": {
@@ -1175,6 +1208,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Volume icon": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume-Symbol"
           }
         }
       }

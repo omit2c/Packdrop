@@ -34,7 +34,7 @@ JSON with paths relative to the file. Everything that is missing has a default:
 }
 ```
 
-`background` is `"automatic"`, `{ "color" : "#E3EEF0" }` or `{ "picture" : "…" }`. The other fields are `volumeName`, `window`, `iconSize`,
+`background` is `"automatic"`, `{ "color" : "#E3EEF0" }` or `{ "picture" : "…" }`. `volumeIcon` is a picture or `.icns` for the open image; without it, the app's icon is used. The other fields are `volumeName`, `window`, `iconSize`,
 `textSize`, `appPosition`, `applicationsPosition`, `arrow` and `namePlates`.
 
 For notarization, save your login once with `xcrun notarytool store-credentials my-profile`. Packdrop only uses its name.

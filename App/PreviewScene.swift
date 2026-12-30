@@ -7,6 +7,8 @@ import SwiftUI
 
     private(set) var app: AppInfo?
     private(set) var icon: NSImage?
+    /// The chosen one, or else the app's.
+    private(set) var volumeIcon: NSImage?
     private(set) var background: CGImage?
     private(set) var namesAreReadable = true
     private(set) var problem: LocalizedStringResource?
@@ -29,6 +31,12 @@ import SwiftUI
         } catch {
             (app, icon) = (nil, nil)
             if error as? PackError != .noApp { problem = (error as? PackError)?.message }
+        }
+        volumeIcon = icon
+        if let path = project.volumeIcon {
+            let file = Project.resolve(path, base: base)
+            volumeIcon = NSImage(contentsOf: file)
+            if volumeIcon == nil { problem = problem ?? PackError.iconUnreadable(file.lastPathComponent).message }
         }
         let name = app?.fileName ?? "App.app", old = picture
         let result = await Task.detached(priority: .userInitiated) {

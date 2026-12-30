@@ -8,6 +8,7 @@ struct Inspector: View {
     @Binding var live: Project
     @Binding var identity: Identity?
     let app: AppInfo?
+    let volumeIcon: NSImage?
     let base: URL
     let commit: () -> Void, chooseApp: () -> Void
 
@@ -46,6 +47,7 @@ struct Inspector: View {
             }
             if let app {
                 TextField("Volume", text: text(\.volumeName, app))
+                volumeIconRow
                 TextField("File", text: Binding {
                     Project.fill(project.outputName, name: app.name, version: app.version)
                 } set: { name in
@@ -58,6 +60,30 @@ struct Inspector: View {
                 }
             }
         }
+    }
+
+    private var volumeIconRow: some View {
+        LabeledContent {
+            Menu {
+                Button("App Icon") { project.volumeIcon = nil }.disabled(project.volumeIcon == nil)
+                Button("Choose…", action: chooseVolumeIcon)
+            } label: {
+                if let path = project.volumeIcon { Text(verbatim: (path as NSString).lastPathComponent) } else { Text("App Icon") }
+            }
+            .glass().fixedSize()
+        } label: {
+            HStack {
+                if let volumeIcon { Image(nsImage: volumeIcon).resizable().scaledToFit().frame(width: 20, height: 20).accessibilityHidden(true) }
+                Text("Volume icon")
+            }
+        }
+        .help("Finder shows this icon in the sidebar and on the desktop while the image is open.")
+    }
+
+    private func chooseVolumeIcon() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image, .icns]
+        if panel.runModal() == .OK, let url = panel.url { project.volumeIcon = Project.relative(url, to: base) }
     }
 
     /// Shows "Glider-1.2.dmg" and keeps "{name}-{version}.dmg", so the next version gets the right name by itself.

@@ -48,7 +48,7 @@ import Testing
 @Suite struct ProjectFiles {
     @Test func survivesSaving() throws {
         var project = Project()
-        project.app = "../build/My App.app"; project.background = .picture("art/bild.png"); project.signingIdentity = "Developer ID Application: Jane Doe"
+        project.app = "../build/My App.app"; project.background = .picture("art/bild.png"); project.volumeIcon = "art/disk.icns"; project.signingIdentity = "Developer ID Application: Jane Doe"
         #expect(try Project(json: project.json()) == project)
         project.background = .automatic
         #expect(try Project(json: project.json()) == project)

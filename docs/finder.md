@@ -26,3 +26,5 @@ Measured on macOS 27.3 with windows captured from the screen. Not checked on mac
 | `hdiutil` on a full disk | Says so in the language of the Mac. Only `-verbose` adds the error number (28) |
 | Images mounted and ejected in quick succession | Finder sometimes (1 of 14) opens a list view instead. This also happens with layouts Finder wrote itself |
 | `background picture` in AppleScript | Fails with an error, also for Finder's own layouts. It says nothing about the picture |
+| Icon of the open image | `.VolumeIcon.icns` plus the "has custom icon" bit (`0x0400`) in the Finder info of the top folder. Shown on the disk and in the title bar |
+| Icon in the sidebar | Finder extensions (Finder Sync) that watch all disks put their app's icon there, whatever the image says. Seen with Vorssaint 3.4.7 |

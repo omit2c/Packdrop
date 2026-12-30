@@ -5,7 +5,7 @@ import Foundation
 public enum PackError: Error, Equatable, Sendable {
     case projectMissing(String), projectUnreadable(String), projectTooNew
     case outOfRange(String, Int, Int, Int), badColor(String), badName
-    case noApp, appMissing(String), notAnApp(String), appHidden(String), pictureUnreadable(String)
+    case noApp, appMissing(String), notAnApp(String), appHidden(String), pictureUnreadable(String), iconUnreadable(String)
     case outputExists(String), outputIsFolder(String), outputInsideApp, outputNotWritable(String), diskFull(needed: Int64?)
     case identityMissing(String), identityAmbiguous(String), signingFailed
     case notaryNeedsSignature, notaryAppNotSigned, notaryProfileMissing(String), notaryRejected(String), notaryFailed
@@ -25,6 +25,7 @@ public enum PackError: Error, Equatable, Sendable {
         case .notAnApp(let name): "“\(name)” is not a Mac app."
         case .appHidden(let name): "The name of “\(name)” starts with a dot, so Finder would hide the app. Rename it first."
         case .pictureUnreadable(let name): "The background picture “\(name)” is missing or can’t be read."
+        case .iconUnreadable(let name): "The volume icon “\(name)” is missing or can’t be read."
         case .outputExists(let name): "“\(name)” already exists."
         case .outputIsFolder(let name): "“\(name)” is a folder. Choose another file name."
         case .outputInsideApp: "The image can’t be saved inside the app itself. Choose another folder."

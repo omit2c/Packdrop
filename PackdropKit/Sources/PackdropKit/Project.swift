@@ -29,6 +29,8 @@ public struct Project: Codable, Equatable, Sendable {
     public var format = Project.currentFormat
     public var app = ""
     public var volumeName = "{name}"
+    /// A picture or `.icns` for the mounted image. `nil`: the app's icon.
+    public var volumeIcon: String?
     public var output = "{name}-{version}.dmg"
     /// The visible part of the window, without the title bar.
     public var window = Size(width: 660, height: 400)
@@ -96,7 +98,7 @@ public struct Project: Codable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case format, app, volumeName, output, window, iconSize, textSize, appPosition, applicationsPosition
+        case format, app, volumeName, volumeIcon, output, window, iconSize, textSize, appPosition, applicationsPosition
         case background, arrow, namePlates, signingIdentity, notaryProfile
     }
 
@@ -108,6 +110,7 @@ public struct Project: Codable, Equatable, Sendable {
         try read(.window, &window); try read(.iconSize, &iconSize); try read(.textSize, &textSize)
         try read(.appPosition, &appPosition); try read(.applicationsPosition, &applicationsPosition)
         try read(.background, &background); try read(.arrow, &arrow); try read(.namePlates, &namePlates)
+        volumeIcon = try c.decodeIfPresent(String.self, forKey: .volumeIcon)
         signingIdentity = try c.decodeIfPresent(String.self, forKey: .signingIdentity).map(Identity.withoutTeam)
         notaryProfile = try c.decodeIfPresent(String.self, forKey: .notaryProfile)
     }
@@ -132,6 +135,7 @@ public struct Project: Codable, Equatable, Sendable {
         // Without an app there is no folder for the image yet, only the name.
         if !app.isEmpty { app = move(app); output = move(output) }
         if case .picture(let path) = background { background = .picture(move(path)) }
+        volumeIcon = volumeIcon.map(move)
     }
 
     /// The folder part of `output`, with "/" at the end, or nothing for the folder of the project file.

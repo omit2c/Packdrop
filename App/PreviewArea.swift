@@ -101,7 +101,11 @@ private struct FinderWindow: View {
     private var titleBar: some View {
         HStack(spacing: 9) {
             ForEach(WindowButton.all, id: \.top) { $0 }
-            Image(systemName: "externaldrive.fill").foregroundStyle(.secondary).padding(.leading, 7)
+            if let icon = scene.volumeIcon {
+                Image(nsImage: icon).resizable().scaledToFit().frame(width: 16, height: 16).padding(.leading, 4).padding(.trailing, -4)
+            } else {
+                Image(systemName: "externaldrive.fill").foregroundStyle(.secondary).padding(.leading, 7)
+            }
             Text(volumeName).font(.system(size: 13, weight: .semibold)).lineLimit(1)
             Spacer()
         }

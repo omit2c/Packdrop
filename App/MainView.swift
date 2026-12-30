@@ -27,7 +27,7 @@ struct MainView: View {
         PreviewArea(project: live, scene: scene, isDark: isDark, isTargeted: isTargeted, commit: commit, chooseApp: chooseApp)
             .frame(minWidth: 460, minHeight: 420)
             .inspector(isPresented: $showsInspector) {
-                Inspector(project: $project, live: live, identity: $identity, app: scene.app, base: base, commit: commit, chooseApp: chooseApp)
+                Inspector(project: $project, live: live, identity: $identity, app: scene.app, volumeIcon: scene.volumeIcon, base: base, commit: commit, chooseApp: chooseApp)
                     .inspectorColumnWidth(min: 300, ideal: 330, max: 420)
             }
             .toolbar { toolbar }

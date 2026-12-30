@@ -96,6 +96,7 @@ public struct Packer: Sendable {
         guard !(folder.path + "/").hasPrefix(app.url.resolvingSymlinksInPath().path + "/") else { throw PackError.outputInsideApp }
         guard files.isWritableFile(atPath: folder.path) else { throw PackError.outputNotWritable(folder.path) }
         let picture = try BackgroundPicture(project: project, base: base, appFileName: app.fileName)
+        let icon = try VolumeIcon.data(for: project, app: app, base: base)
         // The copy, the draft and the finished image, each as large as the app at worst.
         let needed = app.size() * 3 + 20_000_000
         if let free = Packer.freeSpace(temporaryFolder), free < needed { throw PackError.diskFull(needed: needed) }
@@ -117,6 +118,7 @@ public struct Packer: Sendable {
             try files.createDirectory(at: content.appending(path: ".background"), withIntermediateDirectories: true)
             try await picture.write(to: content.appending(path: ".background/background.tiff"), workFolder: work, runner: runner)
         }
+        try icon.write(to: content.appending(path: VolumeIcon.fileName))
         try Data(count: 8196).write(to: content.appending(path: ".DS_Store"))          // keeps room for the layout
         try await runner.run("/usr/bin/hdiutil", ["create", "-verbose", "-srcfolder", content.path, "-volname", volume, "-fs", "HFS+", "-format", "UDRW", draft.path])
         try files.removeItem(at: content)
@@ -126,6 +128,7 @@ public struct Packer: Sendable {
         let alias = picture.isNeeded ? try AliasRecord.data(path: ".background/background.tiff", mountPoint: disk, volumeName: volume) : nil
         let layout = DSStore(records: try WindowLayout.records(for: project, appFileName: app.fileName, backgroundAlias: alias))
         try layout.data().write(to: disk.appending(path: ".DS_Store"))
+        try VolumeIcon.activate(on: disk)
         try await Packer.unmount(disk, runner: runner)
 
         report(.step(.compress))

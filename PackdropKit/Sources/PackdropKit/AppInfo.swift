@@ -5,6 +5,8 @@ public struct AppInfo: Equatable, Sendable {
     public let url: URL
     public let name: String
     public let version: String
+    /// The app's `.icns`, if it has one.
+    let iconFile: URL?
 
     public var fileName: String { url.lastPathComponent }
 
@@ -21,6 +23,9 @@ public struct AppInfo: Equatable, Sendable {
         self.url = url.standardizedFileURL
         name = text("CFBundleDisplayName", "CFBundleName") ?? url.deletingPathExtension().lastPathComponent
         version = text("CFBundleShortVersionString", "CFBundleVersion") ?? "1.0"
+        iconFile = text("CFBundleIconFile").map { name in
+            url.standardizedFileURL.appending(path: "Contents/Resources/" + (name.lowercased().hasSuffix(".icns") ? name : name + ".icns"))
+        }
     }
 
     /// Bytes of all files, to know whether the disk has room.

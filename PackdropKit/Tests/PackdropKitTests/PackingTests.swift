@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 @testable import PackdropKit
 
@@ -53,6 +53,37 @@ import Testing
         #expect(content.isSuperset(of: ["Grüne Äpfel & Co.app", "Applications", ".background", ".DS_Store"]))
         let store = try Data(contentsOf: disk.appending(path: ".DS_Store"))
         #expect(!store.contains(Data(NSUserName().utf8)) && !store.contains(Data("draft.dmg".utf8)))    // nothing about this Mac
+        try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path])
+    }
+
+    @Test func givesTheVolumeAnIcon() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool"), disk = folder.appending(path: "disk")
+        func icon(_ path: String?) throws -> Data {
+            var project = Project(); project.volumeIcon = path
+            return try VolumeIcon.data(for: project, app: AppInfo(url: app), base: folder)
+        }
+        func sizes(_ icon: Data) throws -> [Int] {
+            let source = try #require(CGImageSourceCreateWithData(icon as CFData, nil))
+            return (0..<CGImageSourceGetCount(source)).compactMap { CGImageSourceCreateImageAtIndex(source, $0, nil)?.width }.sorted()
+        }
+        #expect(try sizes(icon(nil)) == [16, 32, 128, 256, 512])                               // no icon of its own: the one macOS shows
+        let context = try #require(CGContext(data: nil, width: 300, height: 150, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.fill(CGRect(x: 0, y: 0, width: 300, height: 150))
+        let png = NSBitmapImageRep(cgImage: try #require(context.makeImage())).representation(using: .png, properties: [:])
+        try #require(png).write(to: folder.appending(path: "wide.png"))
+        let drawn = try icon("wide.png")
+        #expect(try sizes(drawn) == [16, 32, 128, 256])
+        try drawn.write(to: folder.appending(path: "own.icns"))
+        #expect(try icon("own.icns") == drawn)                                                 // taken as it is
+        try Data("no picture".utf8).write(to: folder.appending(path: "bad.png"))
+        #expect(throws: PackError.iconUnreadable("bad.png")) { try icon("bad.png") }
+
+        let image = try await packer(app) { $0.volumeIcon = "wide.png" }.pack { _ in }
+        try await quiet.run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", disk.path, image.path])
+        var info = [UInt8](repeating: 0, count: 32)
+        #expect(getxattr(disk.path, "com.apple.FinderInfo", &info, 32, 0, 0) == 32 && info[8] & 0x04 != 0)
+        #expect(try Data(contentsOf: disk.appending(path: ".VolumeIcon.icns")) == drawn)
         try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path])
     }
 
