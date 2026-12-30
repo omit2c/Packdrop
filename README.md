@@ -68,6 +68,10 @@ Run the tests with `swift test --package-path PackdropKit`. They need no certifi
 
 How Finder reads a layout, with everything that was measured: [docs/finder.md](docs/finder.md)
 
+## Contributing
+
+Problems, ideas, translations and code are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE). Packdrop follows file formats that two other projects worked out, see [THIRD-PARTY.md](THIRD-PARTY.md).
