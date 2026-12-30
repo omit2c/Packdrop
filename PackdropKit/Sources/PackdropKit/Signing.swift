@@ -13,6 +13,8 @@ public struct Identity: Identifiable, Hashable, Sendable {
         parse(try await ToolRunner(log: { _ in }).run("/usr/bin/security", ["find-identity", "-v", "-p", "codesigning"]))
     }
 
+    static func withoutTeam(_ name: String) -> String { name.replacing(/\s+\([A-Z0-9]{10}\)$/, with: "") }
+
     static func parse(_ output: String) -> [Identity] {
         output.matches(of: /\d+\)\s+([0-9A-F]{40})\s+"(.+?)(?:\s+\([A-Z0-9]{10}\))?"/)
             .map { Identity(id: String($0.output.1), name: String($0.output.2)) }

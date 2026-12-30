@@ -14,6 +14,7 @@ public struct AppInfo: Equatable, Sendable {
         guard url.pathExtension.lowercased() == "app", let data = try? Data(contentsOf: plist),
               let info = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
         else { throw PackError.notAnApp(url.lastPathComponent) }
+        guard !url.lastPathComponent.hasPrefix(".") else { throw PackError.appHidden(url.lastPathComponent) }
         func text(_ keys: String...) -> String? {
             keys.lazy.compactMap { info[$0] as? String }.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
         }

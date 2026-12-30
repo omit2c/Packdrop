@@ -84,15 +84,15 @@ struct DSStore: Equatable {
         guard let treeInfo else { throw Failure.notADSStore }
         var info = try block(treeInfo)
         var visited = Set<UInt32>(), found: [Record] = []
-        func walk(_ number: UInt32) throws {
-            guard visited.insert(number).inserted else { throw Failure.notADSStore }
+        func walk(_ number: UInt32, depth: Int = 0) throws {
+            guard visited.insert(number).inserted, depth < 32 else { throw Failure.notADSStore }
             var node = try block(number)
             let last = try node.uint32()
             for _ in 0..<(try node.uint32()) {
-                if last != 0 { try walk(try node.uint32()) }
+                if last != 0 { try walk(try node.uint32(), depth: depth + 1) }
                 found.append(try node.record())
             }
-            if last != 0 { try walk(last) }
+            if last != 0 { try walk(last, depth: depth + 1) }
         }
         try walk(try info.uint32())
         records = found

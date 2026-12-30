@@ -87,10 +87,14 @@ import Testing
 }
 
 @Suite struct Tools {
-    @Test func hidesTeamIDs() {
+    @Test func hidesTeamIDs() throws {
         #expect(ToolRunner.redact("Developer ID Application: Jane (AB12CD34EF)") == "Developer ID Application: Jane (team ID)")
         #expect(ToolRunner.redact("TeamIdentifier=AB12CD34EF") == "TeamIdentifier=(team ID)")
         #expect(ToolRunner.redact(#""teamId": "AB12CD34EF""#) == #""teamId": "(team ID)""#)
+        #expect(ToolRunner.redact("teamID: AB12CD34EF") == "teamID: (team ID)")
+        var project = Project(); project.signingIdentity = "Developer ID Application: Jane (AB12CD34EF)"
+        #expect(project.signingIdentity == "Developer ID Application: Jane")
+        #expect(try Project(json: Data(#"{ "signingIdentity": "Jane (AB12CD34EF)" }"#.utf8)).signingIdentity == "Jane")
     }
 
     @Test func readsCertificates() throws {

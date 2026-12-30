@@ -5,8 +5,8 @@ import Foundation
 public enum PackError: Error, Equatable, Sendable {
     case projectMissing(String), projectUnreadable(String), projectTooNew
     case outOfRange(String, Int, Int, Int), badColor(String), badName
-    case noApp, appMissing(String), notAnApp(String), pictureUnreadable(String)
-    case outputExists(String), outputNotWritable(String), diskFull(needed: Int64?)
+    case noApp, appMissing(String), notAnApp(String), appHidden(String), pictureUnreadable(String)
+    case outputExists(String), outputIsFolder(String), outputInsideApp, outputNotWritable(String), diskFull(needed: Int64?)
     case identityMissing(String), identityAmbiguous(String), signingFailed
     case notaryNeedsSignature, notaryAppNotSigned, notaryProfileMissing(String), notaryRejected(String), notaryFailed
     case appChanged, layoutChanged, imageDamaged, signatureBroken
@@ -19,12 +19,15 @@ public enum PackError: Error, Equatable, Sendable {
         case .projectTooNew: "This project was saved by a newer version of Packdrop. Update Packdrop to open it."
         case .outOfRange(let field, let value, let low, let high): "“\(field)” is \(value), but it must be between \(low) and \(high)."
         case .badColor(let hex): "“\(hex)” is not a color. Write it like #E3EEF0."
-        case .badName: "The volume name or the file name is empty."
+        case .badName: "The volume name or the file name is empty or too long, or contains forbidden characters."
         case .noApp: "No app has been chosen yet."
         case .appMissing(let path): "The app is no longer at \(path)."
         case .notAnApp(let name): "“\(name)” is not a Mac app."
+        case .appHidden(let name): "The name of “\(name)” starts with a dot, so Finder would hide the app. Rename it first."
         case .pictureUnreadable(let name): "The background picture “\(name)” is missing or can’t be read."
         case .outputExists(let name): "“\(name)” already exists."
+        case .outputIsFolder(let name): "“\(name)” is a folder. Choose another file name."
+        case .outputInsideApp: "The image can’t be saved inside the app itself. Choose another folder."
         case .outputNotWritable(let path): "Packdrop can’t write to the folder \(path)."
         case .diskFull(let needed?): "There is not enough free space. Packing needs about \(needed.formatted(.byteCount(style: .file)))."
         case .diskFull(nil): "The disk is full."

@@ -43,7 +43,9 @@ public struct Project: Codable, Equatable, Sendable {
     /// Light plates behind the names, for dark pictures.
     public var namePlates = false
     /// Name of a certificate in the keychain, without the team ID. `nil`: not signed.
-    public var signingIdentity: String?
+    public var signingIdentity: String? {
+        didSet { signingIdentity = signingIdentity.map(Identity.withoutTeam) }
+    }
     /// Name of a profile saved with `notarytool store-credentials`. `nil`: not notarized.
     public var notaryProfile: String?
 
@@ -89,6 +91,7 @@ public struct Project: Codable, Equatable, Sendable {
             try check(field + ".x", point.x, 0...window.width)
             try check(field + ".y", point.y, 0...window.height)
         }
+        guard !(app + output + volumeName).contains("\0") else { throw PackError.badName }
         if case .color(let hex) = background, Project.rgb(hex) == nil { throw PackError.badColor(hex) }
     }
 
@@ -105,7 +108,7 @@ public struct Project: Codable, Equatable, Sendable {
         try read(.window, &window); try read(.iconSize, &iconSize); try read(.textSize, &textSize)
         try read(.appPosition, &appPosition); try read(.applicationsPosition, &applicationsPosition)
         try read(.background, &background); try read(.arrow, &arrow); try read(.namePlates, &namePlates)
-        signingIdentity = try c.decodeIfPresent(String.self, forKey: .signingIdentity)
+        signingIdentity = try c.decodeIfPresent(String.self, forKey: .signingIdentity).map(Identity.withoutTeam)
         notaryProfile = try c.decodeIfPresent(String.self, forKey: .notaryProfile)
     }
 

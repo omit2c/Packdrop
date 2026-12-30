@@ -6,6 +6,9 @@ public struct BackgroundPicture: Sendable {
     private let project: Project
     private let picture: CGImage?
     private let appFileName: String
+    /// Which file `picture` came from, and in which state.
+    private let source: Source?
+    private struct Source: Equatable { let file: URL, date: Date? }
 
     /// Whether the image needs a picture. A plain color or no background is a setting of the window instead.
     public var isNeeded: Bool {
@@ -16,11 +19,14 @@ public struct BackgroundPicture: Sendable {
         }
     }
 
-    public init(project: Project, base: URL, appFileName: String) throws {
+    /// `reusing`: does not read the picture again if it is still the same.
+    public init(project: Project, base: URL, appFileName: String, reusing old: BackgroundPicture? = nil) throws {
         self.project = project
         self.appFileName = appFileName
         if case .picture(let path) = project.background {
             let file = Project.resolve(path, base: base)
+            source = Source(file: file, date: (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date)
+            if let old, old.source == source { picture = old.picture; return }
             guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
                   let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                       kCGImageSourceCreateThumbnailFromImageAlways: true,          // turned the way the camera noted
@@ -30,7 +36,7 @@ public struct BackgroundPicture: Sendable {
             else { throw PackError.pictureUnreadable(file.lastPathComponent) }
             picture = image
         } else {
-            picture = nil
+            picture = nil; source = nil
         }
     }
 
@@ -108,13 +114,13 @@ public struct BackgroundPicture: Sendable {
 
     private func isDark(around point: CGPoint) -> Bool {
         var plain = self.project; plain.arrow = false
-        guard let image = BackgroundPicture(plain, picture, appFileName).draw(scale: 1) else { return false }
+        guard let image = BackgroundPicture(plain, like: self).draw(scale: 1) else { return false }
         let levels = luminance(of: image, in: CGRect(x: point.x - 48, y: point.y - 20, width: 96, height: 40))
         return levels.isEmpty ? false : levels.reduce(0, +) / Double(levels.count) < 0.18
     }
 
-    private init(_ project: Project, _ picture: CGImage?, _ appFileName: String) {
-        self.project = project; self.picture = picture; self.appFileName = appFileName
+    private init(_ project: Project, like other: BackgroundPicture) {
+        self.project = project; picture = other.picture; appFileName = other.appFileName; source = other.source
     }
 
     // MARK: Readable names

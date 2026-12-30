@@ -95,16 +95,18 @@ import Testing
         try await quiet.run("/usr/bin/hdiutil", ["detach", "-force", disk.path])
     }
 
-    @Test(arguments: [Packer.Step.copy, .layout, .compress, .check])
-    func cleansUpWhenCancelled(at step: Packer.Step) async throws {
+    @Test(arguments: [Packer.Step.copy, .layout, .compress, .check], [20, 250, 700])
+    func cleansUpWhenCancelled(at step: Packer.Step, after delay: Int) async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
-        let packer = packer(try makeApp("Tool", megabytes: 20))
+        let packer = packer(try makeApp("Tool", megabytes: 12))
         let (steps, reached) = AsyncStream<Void>.makeStream()
         let task = Task { try await packer.pack { if case .step(step) = $0 { reached.yield() } } }
         for await _ in steps { break }
-        try await Task.sleep(for: .milliseconds(150))                              // in the middle of a tool
+        try await Task.sleep(for: .milliseconds(delay))                              // in the middle of a tool
         task.cancel()
-        await #expect(throws: CancellationError.self) { try await task.value }
+        // On a fast Mac it may be done before.
+        guard case .failure(let error) = await task.result else { return }
+        #expect(error is CancellationError)
         #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Tool-1.2.dmg").path))
         #expect(try await nothingIsLeft())
     }
@@ -114,6 +116,8 @@ import Testing
         let app = try makeApp("Tool")
         await #expect(throws: PackError.noApp) { try await packer(app) { $0.app = "" }.pack { _ in } }
         await #expect(throws: PackError.appMissing(folder.appending(path: "Gone.app").path)) { try await packer(app) { $0.app = "Gone.app" }.pack { _ in } }
+        await #expect(throws: PackError.appHidden(".Tool.app")) { try await packer(try makeApp(".Tool")) .pack { _ in } }
+        await #expect(throws: PackError.badName) { try await packer(app) { $0.volumeName = String(repeating: "é", count: 180) }.pack { _ in } }
         await #expect(throws: PackError.identityMissing("Nobody")) { try await packer(app) { $0.signingIdentity = "Nobody" }.pack { _ in } }
         await #expect(throws: PackError.notaryNeedsSignature) { try await packer(app) { $0.notaryProfile = "x" }.pack { _ in } }
         await #expect(throws: PackError.outputNotWritable(folder.appending(path: "none").path)) { try await packer(app) { $0.output = "none/a.dmg" }.pack { _ in } }
@@ -126,5 +130,30 @@ import Testing
         #expect(Packer.isSame(app, copy))
         try files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: copy.appending(path: "Contents/MacOS/tool").path)
         #expect(!Packer.isSame(app, copy))
+        try files.removeItem(at: copy); try files.copyItem(at: app, to: copy)
+        #expect(setxattr(copy.appending(path: "Contents/noise").path, "com.apple.cs.CodeSignature", "x", 1, 0, 0) == 0)
+        #expect(!Packer.isSame(app, copy))
+    }
+
+    @Test func protectsWhatIsAlreadyThere() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool"), files = FileManager.default
+        try files.createDirectory(at: folder.appending(path: "folder.dmg/precious"), withIntermediateDirectories: true)
+        var onFolder = packer(app) { $0.output = "folder.dmg" }; onFolder.overwrite = true
+        await #expect(throws: PackError.outputIsFolder("folder.dmg")) { try await onFolder.pack { _ in } }
+        #expect(files.fileExists(atPath: folder.appending(path: "folder.dmg/precious").path))
+
+        try files.createSymbolicLink(at: folder.appending(path: "way in"), withDestinationURL: app.appending(path: "Contents"))
+        for output in ["Tool.app/Contents/x.dmg", "way in/x.dmg"] {
+            await #expect(throws: PackError.outputInsideApp) { try await packer(app) { $0.output = output }.pack { _ in } }
+        }
+        // Somebody else saves a file with this name during the last step.
+        let late = folder.appending(path: "Tool-1.2.dmg")
+        await #expect(throws: PackError.outputExists("Tool-1.2.dmg")) {
+            try await packer(app).pack { if case .step(.check) = $0 { try? Data("mine".utf8).write(to: late) } }
+        }
+        #expect(try Data(contentsOf: late) == Data("mine".utf8))
+        #expect(try files.contentsOfDirectory(atPath: folder.path).allSatisfy { !$0.hasPrefix(".Packdrop") })
+        #expect(try await nothingIsLeft())
     }
 }

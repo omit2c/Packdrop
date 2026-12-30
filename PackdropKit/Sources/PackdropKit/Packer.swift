@@ -66,7 +66,8 @@ public struct Packer: Sendable {
         do { result = .success(try await pack(in: work, runner: runner, report: report)) }
         catch { result = .failure(error) }
         // A new task, because a cancelled one could not run the tools that clean up.
-        await Task { await Packer.cleanUp(work, runner: runner) }.value
+        let isCancelled = Task.isCancelled
+        await Task { await Packer.cleanUp(work, afterCancelling: isCancelled, runner: runner) }.value
 
         switch result {
         case .success(let image): return image
@@ -85,9 +86,14 @@ public struct Packer: Sendable {
         try project.validate()
         let app = try appInfo(), output = try outputURL(for: app)
         let volume = Project.fileSafe(Project.fill(project.volumeName, name: app.name, version: app.version)).trimmingCharacters(in: .whitespaces)
-        guard !volume.isEmpty, volume.utf16.count <= 255 else { throw PackError.badName }
-        guard overwrite || !files.fileExists(atPath: output.path) else { throw PackError.outputExists(output.lastPathComponent) }
-        let folder = output.deletingLastPathComponent()
+        guard !volume.isEmpty, volume.decomposedStringWithCanonicalMapping.utf16.count <= 255 else { throw PackError.badName }
+        var isFolder: ObjCBool = false
+        if files.fileExists(atPath: output.path, isDirectory: &isFolder) {
+            guard !isFolder.boolValue else { throw PackError.outputIsFolder(output.lastPathComponent) }
+            guard overwrite else { throw PackError.outputExists(output.lastPathComponent) }
+        }
+        let folder = output.deletingLastPathComponent().resolvingSymlinksInPath()
+        guard !(folder.path + "/").hasPrefix(app.url.resolvingSymlinksInPath().path + "/") else { throw PackError.outputInsideApp }
         guard files.isWritableFile(atPath: folder.path) else { throw PackError.outputNotWritable(folder.path) }
         let picture = try BackgroundPicture(project: project, base: base, appFileName: app.fileName)
         // The copy, the draft and the finished image, each as large as the app at worst.
@@ -151,11 +157,13 @@ public struct Packer: Sendable {
         try await Packer.unmount(disk, runner: runner)
 
         try Task.checkCancellation()
-        if files.fileExists(atPath: output.path) {
-            guard overwrite else { throw PackError.outputExists(output.lastPathComponent) }    // it appeared while packing
-            _ = try files.replaceItemAt(output, withItemAt: image)
-        } else {
-            try files.moveItem(at: image, to: output)
+        // Copied under another name first, so nobody ever sees half an image, and then renamed in one step.
+        let part = folder.appending(path: ".\(work.lastPathComponent).dmg")
+        defer { try? files.removeItem(at: part) }
+        try files.moveItem(at: image, to: part)
+        // RENAME_EXCL: fails if a file with this name has appeared while packing. rename() never replaces folders.
+        guard renamex_np(part.path, output.path, overwrite ? 0 : UInt32(RENAME_EXCL)) == 0 else {
+            throw errno == EEXIST ? PackError.outputExists(output.lastPathComponent) : PackError.outputNotWritable(folder.path)
         }
         return output
     }
@@ -163,13 +171,13 @@ public struct Packer: Sendable {
     // MARK: Disks
 
     private func mount(_ image: URL, at folder: URL, readOnly: Bool, runner: ToolRunner) async throws {
-        try await runner.run("/usr/bin/hdiutil", ["attach", readOnly ? "-readonly" : "-readwrite", "-nobrowse", "-noautoopen", "-mountpoint", folder.path, image.path])
+        try await runner.run("/usr/bin/hdiutil", ["attach", readOnly ? "-readonly" : "-readwrite", "-nobrowse", "-noautoopen", "-mountpoint", folder.path, image.path], toTheEnd: true)
     }
 
     private static func unmount(_ folder: URL, runner: ToolRunner) async throws {
         // Spotlight and virus scanners like to look at new disks for a moment.
         for attempt in 1...5 {
-            do { try await runner.run("/usr/bin/hdiutil", ["detach", folder.path] + (attempt > 3 ? ["-force"] : [])); return }
+            do { try await runner.run("/usr/bin/hdiutil", ["detach", folder.path] + (attempt > 3 ? ["-force"] : []), toTheEnd: true); return }
             catch let failure as ToolRunner.Failure {
                 if attempt == 5 { throw failure }
                 try await Task.sleep(for: .milliseconds(400 * attempt))
@@ -178,10 +186,14 @@ public struct Packer: Sendable {
     }
 
     /// Ejects what was attached from our folder, and only that, then deletes the folder.
-    private static func cleanUp(_ work: URL, runner: ToolRunner) async {
+    private static func cleanUp(_ work: URL, afterCancelling: Bool, runner: ToolRunner) async {
         guard FileManager.default.fileExists(atPath: work.path) else { return }
+        // "hdiutil create" mounts a disk itself. When it is stopped, that can still be on its way.
+        if afterCancelling { try? await Task.sleep(for: .seconds(1)) }
         for device in await devices(from: work) {
-            for _ in 1...3 where (try? await runner.run("/usr/bin/hdiutil", ["detach", device, "-force"])) == nil {
+            // Only until it works: the number of an ejected disk may belong to another one a moment later.
+            for _ in 1...3 where await devices(from: work).contains(device) {
+                if (try? await runner.run("/usr/bin/hdiutil", ["detach", device, "-force"])) != nil { break }
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }
@@ -210,14 +222,29 @@ public struct Packer: Sendable {
 
     // MARK: Checks
 
-    /// Same files, same content, same permissions, same links.
+    /// Same files, same content, same permissions, same links, same extended attributes.
     static func isSame(_ first: URL, _ second: URL) -> Bool {
         let files = FileManager.default
         guard files.contentsEqual(atPath: first.path, andPath: second.path), let paths = files.enumerator(atPath: first.path) else { return false }
-        func mode(_ folder: URL, _ path: String) -> NSNumber? {
-            (try? files.attributesOfItem(atPath: folder.appending(path: path).path))?[.posixPermissions] as? NSNumber
+        func mode(_ path: String) -> NSNumber? { (try? files.attributesOfItem(atPath: path))?[.posixPermissions] as? NSNumber }
+        func isSame(_ a: String, _ b: String) -> Bool { mode(a) == mode(b) && attributes(a) == attributes(b) }
+        return isSame(first.path, second.path) && paths.allSatisfy { path in
+            (path as? String).map { isSame(first.path + "/" + $0, second.path + "/" + $0) } ?? false
         }
-        return paths.allSatisfy { path in (path as? String).map { mode(first, $0) == mode(second, $0) } ?? false }
+    }
+
+    /// Without the ones macOS keeps for itself, which differ from copy to copy.
+    private static func attributes(_ path: String) -> [String: Data] {
+        let own: Set = ["com.apple.provenance", "com.apple.quarantine", "com.apple.macl", "com.apple.lastuseddate#PS"]
+        let length = listxattr(path, nil, 0, XATTR_NOFOLLOW)
+        guard length > 0 else { return [:] }
+        var names = [UInt8](repeating: 0, count: length)
+        guard names.withUnsafeMutableBytes({ listxattr(path, $0.baseAddress, length, XATTR_NOFOLLOW) }) == length else { return [:] }
+        return names.split(separator: 0).map { String(decoding: $0, as: UTF8.self) }.filter { !own.contains($0) }.reduce(into: [:]) { result, name in
+            var value = Data(count: max(0, getxattr(path, name, nil, 0, 0, XATTR_NOFOLLOW)))
+            value.withUnsafeMutableBytes { _ = getxattr(path, name, $0.baseAddress, $0.count, 0, XATTR_NOFOLLOW) }
+            result[name] = value
+        }
     }
 
     /// Every error in words for people. What it was exactly is in the log.

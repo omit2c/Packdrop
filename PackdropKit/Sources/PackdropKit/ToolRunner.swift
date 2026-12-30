@@ -6,9 +6,10 @@ struct ToolRunner: Sendable {
 
     struct Failure: Error { let tool: String, status: Int32, output: String }
 
-    /// Stops the tool when the task is cancelled.
+    /// Stops the tool when the task is cancelled. `toTheEnd` is for tools that leave a mess when stopped halfway:
+    /// then the cancelling takes effect after them.
     @discardableResult
-    func run(_ tool: String, _ arguments: [String]) async throws -> String {
+    func run(_ tool: String, _ arguments: [String], toTheEnd: Bool = false) async throws -> String {
         try Task.checkCancellation()
         let name = URL(filePath: tool).lastPathComponent
         log("$ " + ToolRunner.redact(([name] + arguments).joined(separator: " ")))
@@ -18,7 +19,7 @@ struct ToolRunner: Sendable {
                 DispatchQueue.global(qos: .userInitiated).async { continuation.resume(with: Result { try job.run() }) }
             }
         } onCancel: {
-            job.stop()
+            if !toTheEnd { job.stop() }
         }
         let text = ToolRunner.redact(output.trimmingCharacters(in: .whitespacesAndNewlines))
         if !text.isEmpty { log(text) }
@@ -36,7 +37,7 @@ struct ToolRunner: Sendable {
     /// Team IDs are ten capital letters and digits. codesign and notarytool print them in these places.
     static func redact(_ text: String) -> String {
         text.replacing(/\(([A-Z0-9]{10})\)/, with: "(team ID)")
-            .replacing(/(TeamIdentifier=|"?team_?[iI]d"?\s*[:=]\s*"?|Team ID:?\s*)[A-Z0-9]{10}/) { $0.output.1 + "(team ID)" }
+            .replacing(/((?i:team[ _]?id(?:entifier)?)"?\s*[:=]?\s*"?)[A-Z0-9]{10}\b/) { $0.output.1 + "(team ID)" }
     }
 
     /// A process that can be stopped from another thread, also before it has started.
@@ -56,7 +57,16 @@ struct ToolRunner: Sendable {
                 guard !stopped else { throw CancellationError() }
                 try process.run()
             }
-            let output = pipe.fileHandleForReading.readDataToEndOfFile()
+            // Not until the end of the pipe: hdiutil starts a helper that keeps it open as long as the disk is there.
+            var output = Data(), buffer = [UInt8](repeating: 0, count: 65536)
+            var wait = pollfd(fd: pipe.fileHandleForReading.fileDescriptor, events: Int16(POLLIN), revents: 0)
+            while true {
+                let hasEnded = !process.isRunning
+                if poll(&wait, 1, hasEnded ? 0 : 100) > 0 {
+                    let count = read(wait.fd, &buffer, buffer.count)
+                    if count > 0 { output.append(contentsOf: buffer[..<count]) } else if count == 0 { break }
+                } else if hasEnded { break }
+            }
             process.waitUntilExit()
             return (process.terminationStatus, String(decoding: output, as: UTF8.self))
         }
