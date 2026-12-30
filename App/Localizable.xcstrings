@@ -46,6 +46,28 @@
         }
       }
     },
+    "Also for scripts": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch für Skripte"
+          }
+        }
+      }
+    },
+    "Any background": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hintergrund nach Wahl"
+          }
+        }
+      }
+    },
     "App": {
       "extractionState": "manual",
       "localizations": {
@@ -145,6 +167,17 @@
         }
       }
     },
+    "Arrange it by hand": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Hand anordnen"
+          }
+        }
+      }
+    },
     "Arrange the window": {
       "extractionState": "manual",
       "localizations": {
@@ -167,6 +200,17 @@
         }
       }
     },
+    "Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
+          }
+        }
+      }
+    },
     "Background": {
       "extractionState": "manual",
       "localizations": {
@@ -174,6 +218,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hintergrund"
+          }
+        }
+      }
+    },
+    "Build a disk image for a new app version with the same project settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstelle das Image für eine neue Version mit denselben Einstellungen."
+          }
+        }
+      }
+    },
+    "Build a disk image from a saved project in Terminal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstelle im Terminal ein Image aus einem gesicherten Projekt."
           }
         }
       }
@@ -255,6 +321,28 @@
         }
       }
     },
+    "Choose a certificate and Packdrop signs the disk image when it builds it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähl ein Zertifikat, und Packdrop signiert das Image beim Erstellen."
+          }
+        }
+      }
+    },
+    "Choose a color, a picture, or the Finder default.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähl eine Farbe, ein Bild oder den Standard des Finders."
+          }
+        }
+      }
+    },
     "Choose…": {
       "extractionState": "manual",
       "localizations": {
@@ -295,6 +383,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Komprimieren"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
           }
         }
       }
@@ -376,6 +475,17 @@
         }
       }
     },
+    "Developer ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer ID"
+          }
+        }
+      }
+    },
     "Done": {
       "extractionState": "manual",
       "localizations": {
@@ -383,6 +493,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Drag the app and Applications folder into place in the Finder preview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh die App und den Ordner „Applications“ in der Vorschau an ihren Platz."
           }
         }
       }
@@ -405,6 +526,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leg hier eine fertige App ab"
+          }
+        }
+      }
+    },
+    "Drop an app here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg hier eine App ab"
           }
         }
       }
@@ -464,6 +596,17 @@
         }
       }
     },
+    "From app to disk image.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von der App zum Disk-Image."
+          }
+        }
+      }
+    },
     "From the left": {
       "extractionState": "manual",
       "localizations": {
@@ -482,6 +625,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von oben"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht’s"
           }
         }
       }
@@ -717,6 +871,17 @@
         }
       }
     },
+    "Open a Project…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projekt öffnen …"
+          }
+        }
+      }
+    },
     "Packdrop can’t write to the folder %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +893,17 @@
         }
       }
     },
+    "Packdrop fills in the name and the version. Nothing is written until you click Create.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packdrop trägt Name und Version ein. Geschrieben wird erst, wenn du auf „Erstellen“ klickst."
+          }
+        }
+      }
+    },
     "Packdrop follows the Finder file formats that these projects worked out.": {
       "extractionState": "manual",
       "localizations": {
@@ -735,6 +911,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Packdrop folgt den Dateiformaten des Finders, die diese Projekte entschlüsselt haben."
+          }
+        }
+      }
+    },
+    "Packdrop turns a finished Mac app into a disk image that looks good in Finder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packdrop macht aus deiner fertigen Mac-App ein Disk-Image, das im Finder gut aussieht."
+          }
+        }
+      }
+    },
+    "Packdrop writes the window layout itself. It works on a copy, and never changes your app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packdrop schreibt das Fensterlayout selbst. Es arbeitet mit einer Kopie und verändert deine App nie."
           }
         }
       }
@@ -871,6 +1069,17 @@
         }
       }
     },
+    "Signed for you": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dich signiert"
+          }
+        }
+      }
+    },
     "Signing": {
       "extractionState": "manual",
       "localizations": {
@@ -889,6 +1098,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Größe"
+          }
+        }
+      }
+    },
+    "Start Empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer starten"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %1$lld von %2$lld"
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
           }
         }
       }
@@ -1036,6 +1278,17 @@
         }
       }
     },
+    "The next version in one click": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die nächste Version mit einem Klick"
+          }
+        }
+      }
+    },
     "The notarization profile “%@” does not work. Check its name and your internet connection.": {
       "extractionState": "manual",
       "localizations": {
@@ -1054,6 +1307,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das alte Image lässt sich nicht wiederherstellen."
+          }
+        }
+      }
+    },
+    "The preview shows what Finder will show": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Vorschau zeigt, was der Finder zeigt"
           }
         }
       }
@@ -1230,6 +1494,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wartet"
+          }
+        }
+      }
+    },
+    "Welcome to Packdrop": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Willkommen bei Packdrop"
+          }
+        }
+      }
+    },
+    "Which app do you want to pack?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welche App möchtest du verpacken?"
           }
         }
       }

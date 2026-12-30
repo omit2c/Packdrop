@@ -12,7 +12,7 @@ A sibling of Glider's welcome window: the same dotted night, but Packdrop's own 
 
 1000 × 620 points, fixed, no title, always dark, with the usual close button. The ground is a teal night: `#041214` at the edges, up to `#0B2A2E` behind the icon. Accent `#2CC4C6`, second ink the pale mint of the icon `#C9F2EC`, quiet text `#A3C4C4`, surfaces `#0F2A2D`. Never orange, that is Glider.
 
-Bottom bar on every page: a round back button (not on the first page), the progress as short dashes with the current one longer and in the accent, and on the right the button to go on with a ⏎ hint. Return goes on, ⌘[ goes back. On pages 2 and 3 the text is on the left (320 points), the content on the right, and a still, faint field of dots lies at the lower edge.
+Bottom bar on every page: a round back button (not on the first page), the progress as short dashes with the current one longer and in the accent, and on the right the button to go on with a ⏎ hint. Return goes on, or chooses an app on the last page. ⌘[ goes back. On pages 2 and 3 the text is on the left (320 points), the content on the right, and a still, faint field of dots lies at the lower edge.
 
 No label above a headline, no gradient text, no glow for decoration.
 

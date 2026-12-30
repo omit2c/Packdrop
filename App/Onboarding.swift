@@ -166,9 +166,7 @@ private struct Onboarding: View {
             Spacer()
 
             if page == .firstApp {
-                Button { dismissWindow(id: OnboardingWindow.id) } label: { nextLabel("Start Empty") }
-                    .glass()
-                    .keyboardShortcut(.defaultAction)
+                Button("Start Empty") { dismissWindow(id: OnboardingWindow.id) }.glass()
             } else {
                 Button { move(by: 1) } label: {
                     nextLabel(page == .welcome ? "Get Started" : "Continue")
@@ -212,6 +210,7 @@ private struct Onboarding: View {
                 Button("Choose App…", action: chooseApp)
                     .prominent()
                     .controlSize(.large)
+                    .keyboardShortcut(.defaultAction)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 30)
