@@ -1,0 +1,121 @@
+import Foundation
+import Testing
+@testable import PackdropKit
+
+/// These run the real tools and need no certificate.
+@Suite(.timeLimit(.minutes(2))) struct Packing {
+    let folder: URL, temporary: URL
+    private let quiet = ToolRunner(log: { _ in })
+
+    init() throws {
+        folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appending(path: "PackdropTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        temporary = folder.appending(path: "temporary", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+    }
+
+    private func makeApp(_ name: String = "Grüne Äpfel & Co", megabytes: Int = 1) throws -> URL {
+        let app = folder.appending(path: "\(name).app"), files = FileManager.default
+        try files.createDirectory(at: app.appending(path: "Contents/MacOS"), withIntermediateDirectories: true)
+        let info = ["CFBundleName": name, "CFBundleShortVersionString": "1.2", "CFBundleExecutable": "tool", "CFBundleIdentifier": "test.packdrop"]
+        try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: app.appending(path: "Contents/Info.plist"))
+        try Data("#!/bin/sh\n".utf8).write(to: app.appending(path: "Contents/MacOS/tool"))
+        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: app.appending(path: "Contents/MacOS/tool").path)
+        var noise = Data(count: megabytes << 20)                                   // cannot be compressed
+        noise.withUnsafeMutableBytes { arc4random_buf($0.baseAddress!, $0.count) }
+        try noise.write(to: app.appending(path: "Contents/noise"))
+        try files.createSymbolicLink(atPath: app.appending(path: "Contents/link").path, withDestinationPath: "noise")
+        return app
+    }
+
+    private func packer(_ app: URL, change: (inout Project) -> Void = { _ in }) -> Packer {
+        var project = Project(); project.app = app.lastPathComponent; change(&project)
+        var packer = Packer(project: project, base: folder); packer.temporaryFolder = temporary
+        return packer
+    }
+
+    private func nothingIsLeft() async throws -> Bool {
+        let info = try await quiet.run("/usr/bin/hdiutil", ["info"])
+        return try FileManager.default.contentsOfDirectory(atPath: temporary.path).isEmpty && !info.contains(temporary.path)
+    }
+
+    @Test func packsAnUnsignedAppWithSpacesAndUmlauts() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp(), before = folder.appending(path: "before.app")
+        try FileManager.default.copyItem(at: app, to: before)
+        let image = try await packer(app).pack { _ in }
+        #expect(image.lastPathComponent == "Grüne Äpfel & Co-1.2.dmg")
+        #expect(Packer.isSame(app, before))
+        #expect(try await nothingIsLeft())
+
+        let disk = folder.appending(path: "disk")
+        try await quiet.run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", disk.path, image.path])
+        let content = Set(try FileManager.default.contentsOfDirectory(atPath: disk.path).map(\.precomposedStringWithCanonicalMapping))
+        #expect(content.isSuperset(of: ["Grüne Äpfel & Co.app", "Applications", ".background", ".DS_Store"]))
+        let store = try Data(contentsOf: disk.appending(path: ".DS_Store"))
+        #expect(!store.contains(Data(NSUserName().utf8)) && !store.contains(Data("draft.dmg".utf8)))    // nothing about this Mac
+        try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path])
+    }
+
+    @Test func neverReplacesUnasked() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool"), image = folder.appending(path: "Tool-1.2.dmg")
+        try Data("old".utf8).write(to: image)
+        await #expect(throws: PackError.outputExists("Tool-1.2.dmg")) { try await packer(app).pack { _ in } }
+        #expect(try Data(contentsOf: image) == Data("old".utf8))
+        var second = packer(app); second.overwrite = true
+        _ = try await second.pack { _ in }
+        #expect(try Data(contentsOf: image).count > 1 << 20)
+    }
+
+    @Test func noticesAFullDisk() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let small = folder.appending(path: "small.dmg"), disk = folder.appending(path: "small")
+        try await quiet.run("/usr/bin/hdiutil", ["create", "-size", "6m", "-fs", "HFS+", "-volname", "Small", small.path])
+        try await quiet.run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-mountpoint", disk.path, small.path])
+        let app = try makeApp("Tool", megabytes: 9)
+        // Known before the work starts …
+        var first = packer(app); first.temporaryFolder = disk
+        await #expect { try await first.pack { _ in } } throws: { if case PackError.diskFull(_?) = $0 { true } else { false } }
+        // … and only at the end, when the image does not fit.
+        let second = packer(app) { $0.output = "small/{name}.dmg" }
+        await #expect(throws: PackError.diskFull(needed: nil)) { try await second.pack { _ in } }
+        #expect(!FileManager.default.fileExists(atPath: disk.appending(path: "Tool.dmg").path))
+        #expect(try await nothingIsLeft())
+        // A tool that runs out of space itself.
+        await #expect(throws: PackError.diskFull(needed: nil)) { try await quiet.run("/usr/bin/ditto", [app.path, disk.appending(path: "Tool.app").path]) }
+        try await quiet.run("/usr/bin/hdiutil", ["detach", "-force", disk.path])
+    }
+
+    @Test(arguments: [Packer.Step.copy, .layout, .compress, .check])
+    func cleansUpWhenCancelled(at step: Packer.Step) async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let packer = packer(try makeApp("Tool", megabytes: 20))
+        let (steps, reached) = AsyncStream<Void>.makeStream()
+        let task = Task { try await packer.pack { if case .step(step) = $0 { reached.yield() } } }
+        for await _ in steps { break }
+        try await Task.sleep(for: .milliseconds(150))                              // in the middle of a tool
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Tool-1.2.dmg").path))
+        #expect(try await nothingIsLeft())
+    }
+
+    @Test func explainsWhatIsMissing() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool")
+        await #expect(throws: PackError.noApp) { try await packer(app) { $0.app = "" }.pack { _ in } }
+        await #expect(throws: PackError.appMissing(folder.appending(path: "Gone.app").path)) { try await packer(app) { $0.app = "Gone.app" }.pack { _ in } }
+        await #expect(throws: PackError.identityMissing("Nobody")) { try await packer(app) { $0.signingIdentity = "Nobody" }.pack { _ in } }
+        await #expect(throws: PackError.notaryNeedsSignature) { try await packer(app) { $0.notaryProfile = "x" }.pack { _ in } }
+        await #expect(throws: PackError.outputNotWritable(folder.appending(path: "none").path)) { try await packer(app) { $0.output = "none/a.dmg" }.pack { _ in } }
+    }
+
+    @Test func noticesChangedApps() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool"), copy = folder.appending(path: "copy.app"), files = FileManager.default
+        try files.copyItem(at: app, to: copy)
+        #expect(Packer.isSame(app, copy))
+        try files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: copy.appending(path: "Contents/MacOS/tool").path)
+        #expect(!Packer.isSame(app, copy))
+    }
+}

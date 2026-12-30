@@ -1,0 +1,238 @@
+import Foundation
+
+extension Packer.Step {
+    public var title: String { String(localized: titleResource) }
+    public var titleResource: LocalizedStringResource {
+        switch self {
+        case .prepare: "Check settings"
+        case .copy: "Copy the app"
+        case .layout: "Arrange the window"
+        case .compress: "Compress"
+        case .sign: "Sign"
+        case .notarize: "Notarize (this can take a few minutes)"
+        case .check: "Check the finished image"
+        }
+    }
+}
+
+/// Packs an app into a disk image.
+public struct Packer: Sendable {
+    public enum Step: String, CaseIterable, Sendable { case prepare, copy, layout, compress, sign, notarize, check }
+    public enum Event: Sendable { case step(Step), log(String) }
+
+    public var project: Project
+    /// The folder that paths in the project start from.
+    public var base: URL
+    /// Replace an image that is already there. Ask first.
+    public var overwrite = false
+    /// Picks the certificate directly if its name is not unique.
+    public var identity: Identity?
+    var temporaryFolder = FileManager.default.temporaryDirectory
+
+    public init(project: Project, base: URL, overwrite: Bool = false, identity: Identity? = nil) {
+        self.project = project; self.base = base; self.overwrite = overwrite; self.identity = identity
+    }
+
+    /// Steps this project goes through.
+    public static func steps(for project: Project) -> [Step] {
+        Step.allCases.filter {
+            switch $0 {
+            case .sign: project.signingIdentity != nil
+            case .notarize: project.notaryProfile != nil
+            default: true
+            }
+        }
+    }
+
+    public func appInfo() throws -> AppInfo {
+        guard !project.app.isEmpty else { throw PackError.noApp }
+        return try AppInfo(url: Project.resolve(project.app, base: base))
+    }
+
+    public func outputURL(for app: AppInfo) throws -> URL {
+        var path = Project.fill(project.output, name: app.name, version: app.version)
+        let name = (path as NSString).lastPathComponent
+        guard !name.isEmpty, name != ".dmg", !path.hasSuffix("/") else { throw PackError.badName }
+        if !name.lowercased().hasSuffix(".dmg") { path += ".dmg" }
+        return Project.resolve(path, base: base)
+    }
+
+    /// Returns the finished image. The app is never changed, and nothing stays behind after an error or when cancelled.
+    public func pack(report: @escaping @Sendable (Event) -> Void) async throws -> URL {
+        let runner = ToolRunner { report(.log($0)) }
+        // Without symbolic links, because hdiutil prints real paths.
+        let work = temporaryFolder.resolvingSymlinksInPath().appending(path: "Packdrop-\(UUID().uuidString)")
+        let result: Result<URL, Error>
+        do { result = .success(try await pack(in: work, runner: runner, report: report)) }
+        catch { result = .failure(error) }
+        // A new task, because a cancelled one could not run the tools that clean up.
+        await Task { await Packer.cleanUp(work, runner: runner) }.value
+
+        switch result {
+        case .success(let image): return image
+        case .failure(let error):
+            if Task.isCancelled || error is CancellationError { throw CancellationError() }
+            if let detail = (error as? PackError)?.detail { report(.log(detail)) }
+            throw plain(error, report: report)
+        }
+    }
+
+    private func pack(in work: URL, runner: ToolRunner, report: @escaping @Sendable (Event) -> Void) async throws -> URL {
+        let files = FileManager.default
+
+        // Everything that can be known before the work starts.
+        report(.step(.prepare))
+        try project.validate()
+        let app = try appInfo(), output = try outputURL(for: app)
+        let volume = Project.fileSafe(Project.fill(project.volumeName, name: app.name, version: app.version)).trimmingCharacters(in: .whitespaces)
+        guard !volume.isEmpty, volume.utf16.count <= 255 else { throw PackError.badName }
+        guard overwrite || !files.fileExists(atPath: output.path) else { throw PackError.outputExists(output.lastPathComponent) }
+        let folder = output.deletingLastPathComponent()
+        guard files.isWritableFile(atPath: folder.path) else { throw PackError.outputNotWritable(folder.path) }
+        let picture = try BackgroundPicture(project: project, base: base, appFileName: app.fileName)
+        // The copy, the draft and the finished image, each as large as the app at worst.
+        let needed = app.size() * 3 + 20_000_000
+        if let free = Packer.freeSpace(temporaryFolder), free < needed { throw PackError.diskFull(needed: needed) }
+        var certificate = identity
+        if certificate == nil, let name = project.signingIdentity { certificate = try Identity.find(name, in: try await Identity.all()) }
+        if project.signingIdentity == nil { certificate = nil }
+        if let profile = project.notaryProfile {
+            guard certificate?.isDeveloperID == true else { throw PackError.notaryNeedsSignature }
+            try await Notary.checkApp(app.url, runner: runner)
+            try await Notary.checkProfile(profile, runner: runner)
+        }
+
+        report(.step(.copy))
+        let content = work.appending(path: "content"), draft = work.appending(path: "draft.dmg"), disk = work.appending(path: "disk")
+        for folder in [content, disk] { try files.createDirectory(at: folder, withIntermediateDirectories: true) }
+        try await runner.run("/usr/bin/ditto", [app.url.path, content.appending(path: app.fileName).path])
+        try files.createSymbolicLink(atPath: content.appending(path: "Applications").path, withDestinationPath: "/Applications")
+        if picture.isNeeded {
+            try files.createDirectory(at: content.appending(path: ".background"), withIntermediateDirectories: true)
+            try await picture.write(to: content.appending(path: ".background/background.tiff"), workFolder: work, runner: runner)
+        }
+        try Data(count: 8196).write(to: content.appending(path: ".DS_Store"))          // keeps room for the layout
+        try await runner.run("/usr/bin/hdiutil", ["create", "-srcfolder", content.path, "-volname", volume, "-fs", "HFS+", "-format", "UDRW", draft.path])
+        try files.removeItem(at: content)
+
+        report(.step(.layout))
+        try await mount(draft, at: disk, readOnly: false, runner: runner)
+        let alias = picture.isNeeded ? try AliasRecord.data(path: ".background/background.tiff", mountPoint: disk, volumeName: volume) : nil
+        let layout = DSStore(records: try WindowLayout.records(for: project, appFileName: app.fileName, backgroundAlias: alias))
+        try layout.data().write(to: disk.appending(path: ".DS_Store"))
+        try await Packer.unmount(disk, runner: runner)
+
+        report(.step(.compress))
+        let image = work.appending(path: "finished.dmg")
+        try await runner.run("/usr/bin/hdiutil", ["convert", draft.path, "-format", "ULMO", "-o", image.path])
+        try files.removeItem(at: draft)
+
+        if let certificate {
+            report(.step(.sign))
+            do { try await runner.run("/usr/bin/codesign", ["--sign", certificate.id, "--timestamp", image.path]) }
+            catch is ToolRunner.Failure { throw PackError.signingFailed }
+        }
+        if let profile = project.notaryProfile {
+            report(.step(.notarize))
+            try await Notary.notarize(image, profile: profile, runner: runner)
+        }
+
+        report(.step(.check))
+        do { try await runner.run("/usr/bin/hdiutil", ["verify", image.path]) }
+        catch is ToolRunner.Failure { throw PackError.imageDamaged }
+        if certificate != nil {
+            do { try await runner.run("/usr/bin/codesign", ["--verify", "--strict", image.path]) }
+            catch is ToolRunner.Failure { throw PackError.signatureBroken }
+        }
+        try await mount(image, at: disk, readOnly: true, runner: runner)
+        guard Packer.isSame(app.url, disk.appending(path: app.fileName)) else { throw PackError.appChanged }
+        guard let saved = try? DSStore(data: Data(contentsOf: disk.appending(path: ".DS_Store"))),
+              Set(saved.records) == Set(layout.records) else { throw PackError.layoutChanged }
+        try await Packer.unmount(disk, runner: runner)
+
+        try Task.checkCancellation()
+        if files.fileExists(atPath: output.path) {
+            guard overwrite else { throw PackError.outputExists(output.lastPathComponent) }    // it appeared while packing
+            _ = try files.replaceItemAt(output, withItemAt: image)
+        } else {
+            try files.moveItem(at: image, to: output)
+        }
+        return output
+    }
+
+    // MARK: Disks
+
+    private func mount(_ image: URL, at folder: URL, readOnly: Bool, runner: ToolRunner) async throws {
+        try await runner.run("/usr/bin/hdiutil", ["attach", readOnly ? "-readonly" : "-readwrite", "-nobrowse", "-noautoopen", "-mountpoint", folder.path, image.path])
+    }
+
+    private static func unmount(_ folder: URL, runner: ToolRunner) async throws {
+        // Spotlight and virus scanners like to look at new disks for a moment.
+        for attempt in 1...5 {
+            do { try await runner.run("/usr/bin/hdiutil", ["detach", folder.path] + (attempt > 3 ? ["-force"] : [])); return }
+            catch let failure as ToolRunner.Failure {
+                if attempt == 5 { throw failure }
+                try await Task.sleep(for: .milliseconds(400 * attempt))
+            }
+        }
+    }
+
+    /// Ejects what was attached from our folder, and only that, then deletes the folder.
+    private static func cleanUp(_ work: URL, runner: ToolRunner) async {
+        guard FileManager.default.fileExists(atPath: work.path) else { return }
+        for device in await devices(from: work) {
+            for _ in 1...3 where (try? await runner.run("/usr/bin/hdiutil", ["detach", device, "-force"])) == nil {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+        guard await devices(from: work).isEmpty else { return runner.log("Could not eject the draft in \(work.path)") }
+        do { try FileManager.default.removeItem(at: work) } catch { runner.log("Could not delete \(work.path): \(error.localizedDescription)") }
+    }
+
+    private static func devices(from work: URL) async -> [String] {
+        guard let output = try? await ToolRunner(log: { _ in }).run("/usr/bin/hdiutil", ["info", "-plist"]),
+              let start = output.range(of: "<?xml"),
+              let info = try? PropertyListSerialization.propertyList(from: Data(output[start.lowerBound...].utf8), format: nil) as? [String: Any]
+        else { return [] }
+        return (info["images"] as? [[String: Any]] ?? [])
+            .filter { image in
+                guard let path = image["image-path"] as? String else { return false }
+                return URL(filePath: path).resolvingSymlinksInPath().path.hasPrefix(work.path + "/")
+            }
+            .compactMap { ($0["system-entities"] as? [[String: Any]])?.compactMap { $0["dev-entry"] as? String }.min { $0.count < $1.count } }
+    }
+
+    static func freeSpace(_ folder: URL) -> Int64? {
+        let values = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey])
+        guard let plain = values?.volumeAvailableCapacity else { return nil }
+        return max(Int64(plain), values?.volumeAvailableCapacityForImportantUsage ?? 0)   // the second one is 0 on some disks
+    }
+
+    // MARK: Checks
+
+    /// Same files, same content, same permissions, same links.
+    static func isSame(_ first: URL, _ second: URL) -> Bool {
+        let files = FileManager.default
+        guard files.contentsEqual(atPath: first.path, andPath: second.path), let paths = files.enumerator(atPath: first.path) else { return false }
+        func mode(_ folder: URL, _ path: String) -> NSNumber? {
+            (try? files.attributesOfItem(atPath: folder.appending(path: path).path))?[.posixPermissions] as? NSNumber
+        }
+        return paths.allSatisfy { path in (path as? String).map { mode(first, $0) == mode(second, $0) } ?? false }
+    }
+
+    /// Every error in words for people. What it was exactly is in the log.
+    private func plain(_ error: Error, report: (Event) -> Void) -> PackError {
+        if let error = error as? PackError { return error }
+        if let failure = error as? ToolRunner.Failure { return .tool(failure.tool) }
+        let error = error as NSError
+        report(.log(ToolRunner.redact(String(describing: error))))
+        let codes = [error] + error.underlyingErrors.map { $0 as NSError }
+        if codes.contains(where: { $0.domain == NSCocoaErrorDomain && $0.code == NSFileWriteOutOfSpaceError || $0.domain == NSPOSIXErrorDomain && $0.code == Int(ENOSPC) }) {
+            return .diskFull(needed: nil)
+        }
+        if codes.contains(where: { $0.domain == NSCocoaErrorDomain && [NSFileWriteNoPermissionError, NSFileWriteVolumeReadOnlyError].contains($0.code) }) {
+            return .outputNotWritable(base.path)
+        }
+        return .tool("Packdrop")
+    }
+}

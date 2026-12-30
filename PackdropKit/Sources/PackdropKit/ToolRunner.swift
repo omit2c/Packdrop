@@ -1,0 +1,70 @@
+import Foundation
+
+/// Runs Apple's command line tools, never through a shell. Everything they say goes into the log.
+struct ToolRunner: Sendable {
+    let log: @Sendable (String) -> Void
+
+    struct Failure: Error { let tool: String, status: Int32, output: String }
+
+    /// Stops the tool when the task is cancelled.
+    @discardableResult
+    func run(_ tool: String, _ arguments: [String]) async throws -> String {
+        try Task.checkCancellation()
+        let name = URL(filePath: tool).lastPathComponent
+        log("$ " + ToolRunner.redact(([name] + arguments).joined(separator: " ")))
+        let job = Job(tool, arguments)
+        let (status, output) = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                DispatchQueue.global(qos: .userInitiated).async { continuation.resume(with: Result { try job.run() }) }
+            }
+        } onCancel: {
+            job.stop()
+        }
+        let text = ToolRunner.redact(output.trimmingCharacters(in: .whitespacesAndNewlines))
+        if !text.isEmpty { log(text) }
+        try Task.checkCancellation()
+        // ditto says so, but ends with status 0.
+        if output.localizedCaseInsensitiveContains("no space left on device") { throw PackError.diskFull(needed: nil) }
+        guard status == 0 else {
+            log("\(name) ended with status \(status)")
+            throw Failure(tool: name, status: status, output: text)
+        }
+        return output
+    }
+
+    /// Team IDs are ten capital letters and digits. codesign and notarytool print them in these places.
+    static func redact(_ text: String) -> String {
+        text.replacing(/\(([A-Z0-9]{10})\)/, with: "(team ID)")
+            .replacing(/(TeamIdentifier=|"?team_?[iI]d"?\s*[:=]\s*"?|Team ID:?\s*)[A-Z0-9]{10}/) { $0.output.1 + "(team ID)" }
+    }
+
+    /// A process that can be stopped from another thread, also before it has started.
+    private final class Job: @unchecked Sendable {
+        private let lock = NSLock(), process = Process(), pipe = Pipe()
+        private var stopped = false
+
+        init(_ tool: String, _ arguments: [String]) {
+            process.executableURL = URL(filePath: tool)
+            process.arguments = arguments
+            process.standardInput = FileHandle.nullDevice
+            process.standardOutput = pipe; process.standardError = pipe
+        }
+
+        func run() throws -> (Int32, String) {
+            try lock.withLock {
+                guard !stopped else { throw CancellationError() }
+                try process.run()
+            }
+            let output = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            return (process.terminationStatus, String(decoding: output, as: UTF8.self))
+        }
+
+        func stop() {
+            lock.withLock {
+                stopped = true
+                if process.isRunning { process.terminate() }
+            }
+        }
+    }
+}
