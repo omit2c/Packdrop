@@ -66,6 +66,7 @@ private struct FinderWindow: View {
 
     enum Icon: Hashable { case app, applications }
     @FocusState private var focus: Icon?
+    @State private var isSettled = false
     @State private var start: Project.Point?
     @State private var guides: (x: Bool, y: Bool) = (false, false)
 
@@ -89,9 +90,9 @@ private struct FinderWindow: View {
         .environment(\.colorScheme, isDark ? .dark : .light)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Preview of the Finder window")
-        .task {                                             // a new window selects its first control, but nobody chose it
-            try? await Task.sleep(for: .milliseconds(50))
-            focus = nil
+        .onChange(of: focus) {                              // a new window selects its first control, but nobody chose it
+            if !isSettled { focus = nil }
+            isSettled = true
         }
     }
 
@@ -153,7 +154,7 @@ private struct FinderWindow: View {
                 .offset(x: Double(place.x) - size / 2, y: Double(place.y) - size / 2)
                 .pointerStyle(start == nil ? .grabIdle : .grabActive)
                 .gesture(drag(icon))
-                .simultaneousGesture(TapGesture().onEnded { focus = icon; if icon == .app, scene.app == nil { chooseApp() } })
+                .simultaneousGesture(TapGesture().onEnded { isSettled = true; focus = icon; if icon == .app, scene.app == nil { chooseApp() } })
                 .focusable(interactions: .edit).focused($focus, equals: icon).focusEffectDisabled()
                 .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: [.down, .repeat]) { press in
                     let step = press.modifiers.contains(.shift) ? 10 : 1
@@ -204,7 +205,7 @@ private struct FinderWindow: View {
     private func drag(_ icon: Icon) -> some Gesture {
         DragGesture(minimumDistance: 2).onChanged { drag in
             let from = start ?? project[icon]
-            start = from; focus = icon
+            start = from; isSettled = true; focus = icon
             let other = project[icon == .app ? .applications : .app], mirrored = project.window.width - other.x
             var place = Project.Point(x: from.x + Int(drag.translation.width), y: from.y + Int(drag.translation.height))
             // Side by side, and with the same distance to both edges, looks best. ⌘ switches this off.
