@@ -5,6 +5,7 @@ import AppKit
 public enum WindowLayout {
     /// Height of the title bar on macOS 27. It is 28 on macOS 15, where 4 more points of the background show.
     public static let titleBar = 32.0
+    public static let cornerRadius = 14.0
 
     /// The background continues below the window, for older title bars and windows that are pulled larger.
     static let bleed = 200

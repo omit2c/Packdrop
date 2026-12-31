@@ -26,7 +26,7 @@ The original app is never changed. No image is replaced without asking. Password
 - The defaults are good enough to press Create right away.
 - What the preview shows is what Finder shows.
 - Errors say in plain words what happened. The full log is one click away.
-- The app and the command line tool read the same file and do the same.
+- The app and the command line tool read the same file, do the same and show the same preview.
 
 ## Accessibility & Inclusion
 Everything works with the keyboard and VoiceOver. Light and dark mode. English and German.

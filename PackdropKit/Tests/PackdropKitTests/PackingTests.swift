@@ -56,6 +56,42 @@ import Testing
         try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path])
     }
 
+    @Test func checkingCreatesNothing() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool"), image = folder.appending(path: "Tool-1.2.dmg")
+        let report = try await packer(app).check { _ in }
+        #expect(report.name == "Tool" && report.version == "1.2" && report.image == image.path && !report.imageExists)
+        #expect(report.steps == ["prepare", "copy", "layout", "compress", "check"] && report.warnings.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: image.path))
+
+        try Data().write(to: image)
+        #expect(try await packer(app).check { _ in }.imageExists)
+        await #expect(throws: PackError.pictureUnreadable("missing.png")) {
+            try await packer(app) { $0.background = .picture("missing.png") }.check { _ in }
+        }
+        #expect(try await packer(app) { $0.background = .color("#101010") }.check { _ in }.warnings.count == 1)
+    }
+
+    @Test @MainActor func drawsTheWindowAsAPicture() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let app = try makeApp("Tool")
+        func picture(isDark: Bool = false, _ change: (inout Project) -> Void) throws -> NSBitmapImageRep {
+            try #require(NSBitmapImageRep(data: try packer(app, change: change).previewPicture(isDark: isDark)))
+        }
+        func color(_ picture: NSBitmapImageRep, _ x: Int, _ y: Int) -> [Int] {
+            var pixel = [Int](repeating: 0, count: 4)
+            picture.getPixel(&pixel, atX: x, y: y)
+            return Array(pixel.prefix(3))
+        }
+        let light = try picture { $0.window = .init(width: 500, height: 300); $0.background = .color("#3366CC") }
+        #expect(light.pixelsWide == 1000 && light.pixelsHigh == 2 * (300 + 32))
+        #expect(color(light, 500, 32) == [255, 255, 255])                          // title bar
+        #expect(light.colorSpace.localizedName == NSColorSpace.sRGB.localizedName && color(light, 20, 600) == [0x33, 0x66, 0xCC])
+        #expect(color(try picture(isDark: true) { $0.background = .automatic }, 20, 400) == [30, 30, 30])
+        #expect(throws: PackError.pictureUnreadable("missing.png")) { try picture { $0.background = .picture("missing.png") } }
+        #expect(throws: PackError.iconUnreadable("missing.icns")) { try picture { $0.volumeIcon = "missing.icns" } }
+    }
+
     @Test func findsAndEjectsOnlyTheImageAnAppCameFrom() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let files = FileManager.default, app = folder.appending(path: "source/Tool.app"), other = folder.appending(path: "other/Tool.app")

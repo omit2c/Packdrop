@@ -1,15 +1,15 @@
 # Releasing Packdrop
 
-Only the maintainer can do this. It needs an active membership in the Apple Developer Program, a Developer ID certificate in the keychain and `DEVELOPMENT_TEAM` in `Config/Local.xcconfig`. Save the login for the notarization once with `xcrun notarytool store-credentials packdrop`. 0.1 was not notarized, every version since then is.
+Only the maintainer can do this. It needs an active membership in the Apple Developer Program, a Developer ID certificate in the keychain and `DEVELOPMENT_TEAM` and `CODE_SIGN_IDENTITY` in `Config/Local.xcconfig`, as shown in `Config/Base.xcconfig`. Save the login for the notarization once with `xcrun notarytool store-credentials packdrop`. 0.1 was not notarized, every version since then is.
 
 Updates are signed with a key of their own, which is in the login keychain under the account `io.github.omit2c.Packdrop`. Keep a copy in a safe place that is not this Mac, for example a password manager. `generate_keys --account io.github.omit2c.Packdrop -x packdrop-update-key` writes it to a file, which you delete afterwards. If the key is lost, a new one works only as long as the Developer ID certificate stays the same, so never replace both in one release. Sparkle's tools are in `build/SourcePackages/artifacts/sparkle/Sparkle/bin` after a build.
 
 1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig`, and the version in the `shasum` command of the README. Sparkle compares the second one, so it has to grow every time. Push `main` and wait until GitHub has run the tests.
-2. Archive the app with the address of the update list, and export it. Without the address, this version never finds another update. The export also signs the helpers inside Sparkle, which a plain build does not.
+2. Archive the app with the address of the update list, and export it. Without the address, this version never finds another update. Do not set `CODE_SIGN_IDENTITY` here, because it would also apply to the command line tool, which has no team. Xcode signs the tool when it copies it into the app. The export also signs the helpers inside Sparkle, which a plain build does not.
 
    ```sh
    xcodebuild -project Packdrop.xcodeproj -scheme Packdrop -destination 'generic/platform=macOS' \
-     -derivedDataPath build -archivePath build/Packdrop.xcarchive CODE_SIGN_IDENTITY="Developer ID Application" \
+     -derivedDataPath build -archivePath build/Packdrop.xcarchive \
      PACKDROP_FEED_URL=https://github.com/omit2c/Packdrop/releases/latest/download/appcast.xml archive
    xcodebuild -exportArchive -archivePath build/Packdrop.xcarchive -exportPath build/release \
      -exportOptionsPlist Config/ExportOptions.plist

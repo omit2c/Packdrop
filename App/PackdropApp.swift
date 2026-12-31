@@ -23,9 +23,10 @@ import UniformTypeIdentifiers
         .defaultSize(width: 1120, height: 700)
         .commands {
             CommandGroup(replacing: .appInfo) {
-                AboutCommand()
+                SettingsCommand(title: "About Packdrop", delegate: delegate, page: .about)
                 if let updater { Button("Check for Updates…") { updater.checkForUpdates() } }
             }
+            CommandGroup(replacing: .appSettings) { SettingsCommand(title: "Settings…", delegate: delegate).keyboardShortcut(",") }
             CommandGroup(after: .saveItem) { ProjectCommands() }
             CommandGroup(after: .help) { WelcomeCommand(delegate: delegate) }
             InspectorCommands()
@@ -40,8 +41,9 @@ import UniformTypeIdentifiers
         .restorationBehavior(.disabled)
         .commandsRemoved()
 
-        Window("About Packdrop", id: AboutView.window) { AboutView(updater: updater) }
-            .windowStyle(.hiddenTitleBar).windowResizability(.contentSize).defaultPosition(.center)
+        // Not a `Settings` scene, because that one cannot have a toolbar next to its title.
+        Window("Settings", id: SettingsView.window) { SettingsView(delegate: delegate, updater: updater) }
+            .defaultSize(width: 800, height: 620).windowToolbarStyle(.unified)
             .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
             .commandsRemoved()                              // it belongs in the app menu only
     }
@@ -64,6 +66,7 @@ struct ProjectDocument: FileDocument {
 /// Lets a running job eject its disks before the app quits.
 @MainActor @Observable final class AppDelegate: NSObject, NSApplicationDelegate {
     var welcomeSession = UUID()
+    var settings = PageHistory(SettingsPage.general)
     private(set) var isTerminating = false
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -91,9 +94,18 @@ private struct WelcomeCommand: View {
     }
 }
 
-private struct AboutCommand: View {
+private struct SettingsCommand: View {
+    let title: LocalizedStringKey
+    let delegate: AppDelegate
+    var page: SettingsPage?
     @Environment(\.openWindow) private var openWindow
-    var body: some View { Button("About Packdrop") { openWindow(id: AboutView.window) } }
+
+    var body: some View {
+        Button(title) {
+            if let page { delegate.settings.show(page) }
+            openWindow(id: SettingsView.window)
+        }
+    }
 }
 
 /// The front window's actions, for the menu bar.

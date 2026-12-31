@@ -13,6 +13,28 @@
         }
       }
     },
+    "AI Agents": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Agenten"
+          }
+        }
+      }
+    },
+    "About": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über"
+          }
+        }
+      }
+    },
     "About Packdrop": {
       "extractionState": "manual",
       "localizations": {
@@ -42,6 +64,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Helle Flächen ergänzen"
+          }
+        }
+      }
+    },
+    "Add this line to the file ~/.zprofile and open a new window:": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge diese Zeile in die Datei ~/.zprofile ein und öffne ein neues Fenster:"
+          }
+        }
+      }
+    },
+    "Adds the skill to ~/%@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legt den Skill in ~/%@ ab."
           }
         }
       }
@@ -288,6 +332,17 @@
         }
       }
     },
+    "Check Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt suchen"
+          }
+        }
+      }
+    },
     "Check for Updates…": {
       "extractionState": "manual",
       "localizations": {
@@ -306,6 +361,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatisch nach Updates suchen"
+          }
+        }
+      }
+    },
+    "Check for updates now": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt nach Updates suchen"
           }
         }
       }
@@ -394,6 +460,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Farbe"
+          }
+        }
+      }
+    },
+    "Command Line Tool": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehlszeilenprogramm"
           }
         }
       }
@@ -629,6 +706,28 @@
         }
       }
     },
+    "For scripts and automated builds. Adds a link in ~/.local/bin that always leads to this version of Packdrop.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Skripte und automatische Builds. Legt in ~/.local/bin einen Link an, der immer zu dieser Version von Packdrop führt."
+          }
+        }
+      }
+    },
+    "Forward": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorwärts"
+          }
+        }
+      }
+    },
     "From app to disk image.": {
       "extractionState": "manual",
       "localizations": {
@@ -658,6 +757,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von oben"
+          }
+        }
+      }
+    },
+    "General": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allgemein"
           }
         }
       }
@@ -717,6 +827,17 @@
         }
       }
     },
+    "If Terminal doesn’t find it": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falls das Terminal es nicht findet"
+          }
+        }
+      }
+    },
     "In progress": {
       "extractionState": "manual",
       "localizations": {
@@ -739,6 +860,28 @@
         }
       }
     },
+    "Install": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren"
+          }
+        }
+      }
+    },
+    "Installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiert"
+          }
+        }
+      }
+    },
     "It is still in use, so “%@” was not moved to the Trash.": {
       "extractionState": "manual",
       "localizations": {
@@ -757,6 +900,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Behalten"
+          }
+        }
+      }
+    },
+    "License": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenz"
           }
         }
       }
@@ -823,6 +977,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach links"
+          }
+        }
+      }
+    },
+    "Move Packdrop to the Applications folder first, and open it from there.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewege Packdrop zuerst in den Ordner „Programme“ und öffne es von dort."
           }
         }
       }
@@ -937,6 +1102,17 @@
         }
       }
     },
+    "Once a day. Packdrop sends nothing about your Mac or your apps, and asks before it installs anything.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal am Tag. Packdrop sendet nichts über deinen Mac oder deine Apps und fragt, bevor es etwas installiert."
+          }
+        }
+      }
+    },
     "Open": {
       "extractionState": "manual",
       "localizations": {
@@ -944,6 +1120,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Öffnen"
+          }
+        }
+      }
+    },
+    "Open Source": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Source"
           }
         }
       }
@@ -1080,6 +1267,17 @@
         }
       }
     },
+    "Remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        }
+      }
+    },
     "Replace": {
       "extractionState": "manual",
       "localizations": {
@@ -1091,6 +1289,17 @@
         }
       }
     },
+    "Report a Problem": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem melden"
+          }
+        }
+      }
+    },
     "Save in": {
       "extractionState": "manual",
       "localizations": {
@@ -1098,6 +1307,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sichern in"
+          }
+        }
+      }
+    },
+    "Search": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
           }
         }
       }
@@ -1146,6 +1388,17 @@
         }
       }
     },
+    "Show…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigen …"
+          }
+        }
+      }
+    },
     "Sign": {
       "extractionState": "manual",
       "localizations": {
@@ -1186,6 +1439,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Größe"
+          }
+        }
+      }
+    },
+    "Skills": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skills"
+          }
+        }
+      }
+    },
+    "Source Code": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellcode"
           }
         }
       }
@@ -1465,6 +1740,28 @@
         }
       }
     },
+    "The skill in ~/%@ is not from this version of Packdrop. Updating moves it to the Trash and adds the new one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Skill in ~/%@ gehört nicht zu dieser Version von Packdrop. Beim Aktualisieren kommt er in den Papierkorb und wird durch den neuen ersetzt."
+          }
+        }
+      }
+    },
+    "The skill is in ~/%@. New sessions can use it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Skill liegt in ~/%@. Neue Sitzungen können ihn benutzen."
+          }
+        }
+      }
+    },
     "The volume icon “%@” is missing or can’t be read.": {
       "extractionState": "manual",
       "localizations": {
@@ -1531,6 +1828,17 @@
         }
       }
     },
+    "This copy was built from source, so it does not update itself.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Kopie wurde aus dem Quellcode gebaut und aktualisiert sich deshalb nicht selbst."
+          }
+        }
+      }
+    },
     "This project was saved by a newer version of Packdrop. Update Packdrop to open it.": {
       "extractionState": "manual",
       "localizations": {
@@ -1549,6 +1857,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Macht aus einer fertigen Mac-App ein schönes Disk-Image."
+          }
+        }
+      }
+    },
+    "Update": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisieren"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
           }
         }
       }
@@ -1648,6 +1978,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fenster"
+          }
+        }
+      }
+    },
+    "With the skill, an agent knows how to pack, sign and check your app with Packdrop. Then just ask, for example: “Make a disk image of my app.”": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Skill weiß ein Agent, wie er deine App mit Packdrop verpackt, signiert und prüft. Frag dann einfach zum Beispiel: „Mach ein Disk-Image von meiner App.“"
           }
         }
       }
@@ -1758,6 +2099,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "„%@“ wurde mit einem Fehler beendet."
+          }
+        }
+      }
+    },
+    "“packdrop” in Terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„packdrop“ im Terminal"
           }
         }
       }

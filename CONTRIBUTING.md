@@ -28,7 +28,7 @@ Code, comments, commit messages and documentation are in English.
 
 - `PackdropKit/Sources/PackdropKit` does the work: the project file, the Finder layout, packing and signing.
 - `PackdropKit/Sources/packdrop` is the command line tool.
-- `App` contains the views and texts.
+- `App` contains the views and texts, and `SKILL.md`, which teaches AI agents to use the tool. If you change the tool or the project file, change it, too.
 - [docs/finder.md](docs/finder.md) has what was measured in Finder. The preview and the image both depend on it. If you change the layout, open the finished image in Finder and compare.
 - [docs/onboarding.md](docs/onboarding.md) describes the welcome window.
 

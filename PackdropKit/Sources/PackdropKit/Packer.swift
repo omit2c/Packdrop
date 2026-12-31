@@ -78,11 +78,45 @@ public struct Packer: Sendable {
         }
     }
 
-    private func pack(in work: URL, runner: ToolRunner, report: @escaping @Sendable (Event) -> Void) async throws -> URL {
-        let files = FileManager.default
+    /// What `check()` found out.
+    public struct Report: Encodable, Sendable {
+        public let app: String, name: String, version: String
+        /// Where the image will be.
+        public let image: String
+        public let imageExists: Bool
+        public let steps: [String], warnings: [String]
+    }
 
-        // Everything that can be known before the work starts.
-        report(.step(.prepare))
+    /// Finds the same problems as `pack` does before it starts, and creates nothing. An image that already exists is no problem here.
+    public func check(log: @escaping @Sendable (String) -> Void) async throws -> Report {
+        var packer = self
+        packer.overwrite = true
+        do {
+            let ready = try await packer.prepare(runner: ToolRunner(log: log))
+            return Report(app: ready.app.url.path, name: ready.app.name, version: ready.app.version, image: ready.output.path,
+                          imageExists: FileManager.default.fileExists(atPath: ready.output.path),
+                          steps: Packer.steps(for: project).map(\.rawValue), warnings: Packer.warnings(ready.picture))
+        } catch {
+            if Task.isCancelled || error is CancellationError { throw CancellationError() }
+            throw plain(error) { if case .log(let line) = $0 { log(line) } }
+        }
+    }
+
+    /// What is allowed but probably not wanted. Empty if the project has errors, because `pack` reports those.
+    public func warnings() -> [String] {
+        guard let app = try? appInfo(), let picture = try? BackgroundPicture(project: project, base: base, appFileName: app.fileName) else { return [] }
+        return Packer.warnings(picture)
+    }
+
+    private static func warnings(_ picture: BackgroundPicture) -> [String] {
+        picture.namesAreReadable() ? [] : ["The names below the icons are hard to read on this background. Set \"namePlates\" to true, or use a lighter background."]
+    }
+
+    private struct Ready { let app: AppInfo, output: URL, volume: String, picture: BackgroundPicture, icon: Data, certificate: Identity? }
+
+    /// Everything that can be known before the work starts.
+    private func prepare(runner: ToolRunner) async throws -> Ready {
+        let files = FileManager.default
         try project.validate()
         let app = try appInfo(), output = try outputURL(for: app)
         let volume = Project.fileSafe(Project.fill(project.volumeName, name: app.name, version: app.version)).trimmingCharacters(in: .whitespaces)
@@ -108,6 +142,16 @@ public struct Packer: Sendable {
             try await Notary.checkApp(app.url, runner: runner)
             try await Notary.checkProfile(profile, runner: runner)
         }
+        return Ready(app: app, output: output, volume: volume, picture: picture, icon: icon, certificate: certificate)
+    }
+
+    private func pack(in work: URL, runner: ToolRunner, report: @escaping @Sendable (Event) -> Void) async throws -> URL {
+        let files = FileManager.default
+
+        report(.step(.prepare))
+        let ready = try await prepare(runner: runner)
+        let app = ready.app, output = ready.output, volume = ready.volume, picture = ready.picture, certificate = ready.certificate
+        let folder = output.deletingLastPathComponent().resolvingSymlinksInPath()
 
         report(.step(.copy))
         let content = work.appending(path: "content"), draft = work.appending(path: "draft.dmg"), disk = work.appending(path: "disk")
@@ -118,7 +162,7 @@ public struct Packer: Sendable {
             try files.createDirectory(at: content.appending(path: ".background"), withIntermediateDirectories: true)
             try await picture.write(to: content.appending(path: ".background/background.tiff"), workFolder: work, runner: runner)
         }
-        try icon.write(to: content.appending(path: VolumeIcon.fileName))
+        try ready.icon.write(to: content.appending(path: VolumeIcon.fileName))
         try Data(count: 8196).write(to: content.appending(path: ".DS_Store"))          // keeps room for the layout
         try await runner.run("/usr/bin/hdiutil", ["create", "-verbose", "-srcfolder", content.path, "-volname", volume, "-fs", "HFS+", "-format", "UDRW", draft.path])
         try files.removeItem(at: content)

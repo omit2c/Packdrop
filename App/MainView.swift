@@ -132,20 +132,6 @@ struct MainView: View {
     }
 }
 
-extension Project {
-    mutating func takeApp(at url: URL, base: URL) throws {
-        guard url.pathExtension.lowercased() == "app" else { throw PackError.notAnApp(url.lastPathComponent) }
-        let bundle = try AppInfo(url: url)
-        // Keep the output folder when replacing an app.
-        if app.isEmpty {
-            let folder = bundle.url.deletingLastPathComponent()
-            let isInstalled = folder.path.hasPrefix("/Applications") || !FileManager.default.isWritableFile(atPath: folder.path)
-            outputFolder = Self.relative(isInstalled ? .downloadsDirectory : folder, to: base)
-        }
-        app = Self.relative(bundle.url, to: base)
-    }
-}
-
 extension View {
     /// The one main button.
     @ViewBuilder func prominent() -> some View {

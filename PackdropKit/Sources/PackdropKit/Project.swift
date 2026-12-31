@@ -138,6 +138,19 @@ public struct Project: Codable, Equatable, Sendable {
         volumeIcon = volumeIcon.map(move)
     }
 
+    /// Packs this app from now on. The first app also decides where the image goes: next to it.
+    public mutating func takeApp(at url: URL, base: URL) throws {
+        guard url.pathExtension.lowercased() == "app" else { throw PackError.notAnApp(url.lastPathComponent) }
+        let bundle = try AppInfo(url: url)
+        // Keep the output folder when replacing an app.
+        if app.isEmpty {
+            let folder = bundle.url.deletingLastPathComponent()
+            let isInstalled = folder.path.hasPrefix("/Applications") || !FileManager.default.isWritableFile(atPath: folder.path)
+            outputFolder = Self.relative(isInstalled ? .downloadsDirectory : folder, to: base)
+        }
+        app = Self.relative(bundle.url, to: base)
+    }
+
     /// The folder part of `output`, with "/" at the end, or nothing for the folder of the project file.
     public var outputFolder: String {
         get { output.lastIndex(of: "/").map { String(output[...$0]) } ?? "" }

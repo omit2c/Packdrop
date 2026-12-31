@@ -32,21 +32,29 @@ Packdrop is signed with a Developer ID and notarized by Apple. Its checksum is o
 
 ### Updates
 
-Versions after 0.1.1 can update themselves. Packdrop asks before it looks for updates, and installs none without your click. To look right away, choose **Packdrop → Check for Updates…**. You can turn the daily check on and off in **About Packdrop**.
+Versions after 0.1.1 can update themselves. Packdrop asks before it looks for updates, and installs none without your click. To look right away, choose **Packdrop → Check for Updates…**. You can turn the daily check on and off in **Packdrop → Settings**.
 
 GitHub then sees your IP address and the version of Packdrop. Packdrop sends nothing else about your Mac. A copy that you build yourself does not look for updates.
 
 ## Command line
 
-The tool reads the same project file:
+Packdrop contains a command line tool that reads the same project file. Install it under **Packdrop → Settings → General**, which adds a link in `~/.local/bin`. Then:
 
 ```sh
-swift build -c release --package-path PackdropKit --product packdrop
+packdrop init build/Glider.app              # writes Glider.packdrop
+packdrop check Glider.packdrop              # finds problems without packing, prints JSON
+packdrop preview Glider.packdrop            # saves the Finder window as a PNG without packing
 packdrop build Glider.packdrop
 packdrop build Glider.packdrop --unsigned --app build/Glider.app --output dist/Glider.dmg
+packdrop build build/Glider.app             # without a project file
+packdrop certificates                       # lists what can sign
 ```
 
-`packdrop --help` lists all options. The path of the image is the only thing it writes to standard output.
+`packdrop --help` lists all options. `build` and `preview` write only the path of the finished file to standard output. Without a second path, `preview` uses the temporary folder. `--dark` shows the window in dark mode. Without the app, for example in CI, build the tool with `swift build -c release --package-path PackdropKit --product packdrop`.
+
+### AI agents
+
+**Packdrop → Settings → AI Agents** installs a skill for Claude Code (`~/.claude/skills`) or Codex (`~/.agents/skills`). With it, the agent knows how to use the command line tool, and you can ask it to make a disk image of your app. It can look at the Finder window while it works on the design. The skill is one text file, [App/SKILL.md](App/SKILL.md). It works without the link in `~/.local/bin`. If a new version of Packdrop comes with a new skill, the settings offer to update it.
 
 ## Project file
 

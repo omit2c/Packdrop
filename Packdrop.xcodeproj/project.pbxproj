@@ -6,6 +6,7 @@
 	objects = {
 		5ACD20000000000000000019 /* PackdropKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5ACD20000000000000000018 /* PackdropKit */; };
 		5ACD20000000000000000023 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 5ACD20000000000000000022 /* Sparkle */; };
+		5ACD20000000000000000026 /* packdrop in Copy Command Line Tool */ = {isa = PBXBuildFile; productRef = 5ACD20000000000000000024 /* packdrop */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		5ACD20000000000000000004 /* Packdrop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Packdrop.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5ACD20000000000000000015 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		5ACD20000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -16,12 +17,14 @@
 		5ACD20000000000000000012 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		5ACD20000000000000000013 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (5ACD20000000000000000019, 5ACD20000000000000000023, ); runOnlyForDeploymentPostprocessing = 0; };
 		5ACD20000000000000000014 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5ACD20000000000000000025 /* Copy Command Line Tool */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Helpers; dstSubfolderSpec = 1; files = (5ACD20000000000000000026, ); name = "Copy Command Line Tool"; runOnlyForDeploymentPostprocessing = 0; };
+		5ACD20000000000000000027 /* PBXTargetDependency */ = {isa = PBXTargetDependency; productRef = 5ACD20000000000000000024 /* packdrop */; };
 		5ACD20000000000000000005 /* Packdrop */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5ACD20000000000000000007;
-			buildPhases = (5ACD20000000000000000012, 5ACD20000000000000000013, 5ACD20000000000000000014, );
+			buildPhases = (5ACD20000000000000000012, 5ACD20000000000000000013, 5ACD20000000000000000014, 5ACD20000000000000000025, );
 			buildRules = ();
-			dependencies = ();
+			dependencies = (5ACD20000000000000000027, );
 			fileSystemSynchronizedGroups = (5ACD30000000000000000012, );
 			name = Packdrop;
 			packageProductDependencies = (5ACD20000000000000000018, 5ACD20000000000000000022, );
@@ -52,6 +55,7 @@
 		5ACD20000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (5ACD20000000000000000010, 5ACD20000000000000000011, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		5ACD20000000000000000017 /* XCLocalSwiftPackageReference "PackdropKit" */ = {isa = XCLocalSwiftPackageReference; relativePath = PackdropKit; };
 		5ACD20000000000000000018 /* PackdropKit */ = {isa = XCSwiftPackageProductDependency; productName = PackdropKit; };
+		5ACD20000000000000000024 /* packdrop */ = {isa = XCSwiftPackageProductDependency; productName = packdrop; };
 		5ACD20000000000000000021 /* XCRemoteSwiftPackageReference "Sparkle" */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/sparkle-project/Sparkle"; requirement = {kind = upToNextMajorVersion; minimumVersion = 2.11.2; }; };
 		5ACD20000000000000000022 /* Sparkle */ = {isa = XCSwiftPackageProductDependency; package = 5ACD20000000000000000021; productName = Sparkle; };
 	};

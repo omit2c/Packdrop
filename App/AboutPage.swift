@@ -1,36 +1,80 @@
-import Sparkle
 import SwiftUI
 
-struct AboutView: View {
-    static let window = "about"
-    let updater: SPUUpdater?
-    /// Sparkle's own setting. It is changed through Sparkle, which then also cancels a check that is already planned.
-    @AppStorage("SUEnableAutomaticChecks") private var checksForUpdates = false
+/// The page in the settings that says what Packdrop is, which version this is and where it comes from.
+struct AboutPage: View {
+    /// What the search finds on this page.
+    static var names: [String] {
+        [String(localized: "About"), String(localized: "Source Code"), String(localized: "Report a Problem"), String(localized: "License"), String(localized: "Acknowledgements")]
+    }
+
+    private static let repository = URL(string: "https://github.com/omit2c/Packdrop")!
     @State private var showsAcknowledgements = false
 
     var body: some View {
+        Form {
+            Section { header }
+            Section("Open Source") {
+                LinkRow(title: "Source Code", symbol: "chevron.left.forwardslash.chevron.right", detail: "github.com/omit2c/Packdrop", url: Self.repository)
+                LinkRow(title: "Report a Problem", symbol: "ladybug", detail: "GitHub Issues", url: Self.repository.appending(path: "issues"))
+                LinkRow(title: "License", symbol: "doc.text", detail: "MIT", url: Self.repository.appending(path: "blob/main/LICENSE"))
+                LabeledContent {
+                    Button("Show…") { showsAcknowledgements = true }.glass().accessibilityLabel("Acknowledgements")
+                } label: { RowLabel(title: "Acknowledgements", symbol: "heart") }
+            }
+        }
+        .formStyle(.grouped)
+        .sheet(isPresented: $showsAcknowledgements) { Acknowledgements() }
+    }
+
+    private var header: some View {
         VStack(spacing: 0) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 128, height: 128).accessibilityHidden(true)
-            Text(verbatim: "Packdrop").font(.title.bold()).accessibilityAddTraits(.isHeader).padding(.top, 8)
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112).accessibilityHidden(true)
+            Text(verbatim: "Packdrop").font(.title.bold()).accessibilityAddTraits(.isHeader).padding(.top, 6)
             // Can be selected, because a report of a problem needs it.
             Text("Version \(info("CFBundleShortVersionString")) (\(info("CFBundleVersion")))")
                 .foregroundStyle(.secondary).monospacedDigit().textSelection(.enabled).padding(.top, 2)
             Text("Turns a finished Mac app into a good‑looking disk image.")
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-            if let updater {
-                Toggle("Check for updates automatically", isOn: Binding { checksForUpdates } set: { updater.automaticallyChecksForUpdates = $0 })
-                    .toggleStyle(.checkbox).padding(.top, 18)
-            }
-            Button("Acknowledgements") { showsAcknowledgements = true }.glass().padding(.top, 22)
         }
-        .padding(.horizontal, 36).padding(.bottom, 28)
-        .frame(width: 320)
-        .containerBackground(.windowBackground, for: .window)
-        .windowMinimizeBehavior(.disabled)
-        .sheet(isPresented: $showsAcknowledgements) { Acknowledgements() }
+        .frame(maxWidth: .infinity).padding(.top, 10).padding(.bottom, 14)
     }
 
     private func info(_ key: String) -> String { Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "" }
+}
+
+/// Symbols differ in width. This keeps the names next to them in one line.
+private struct RowLabel: View {
+    let title: LocalizedStringKey, symbol: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20).accessibilityHidden(true)
+            Text(title)
+        }
+    }
+}
+
+/// A row that opens a web page. All of it can be clicked.
+private struct LinkRow: View {
+    let title: LocalizedStringKey, symbol: String, detail: String, url: URL
+    @State private var isHovered = false
+
+    var body: some View {
+        Button { NSWorkspace.shared.open(url) } label: {
+            HStack(spacing: 4) {
+                RowLabel(title: title, symbol: symbol)
+                Spacer()
+                Group {
+                    Text(verbatim: detail)
+                    Image(systemName: "arrow.up.forward").imageScale(.small).accessibilityHidden(true)
+                }
+                .foregroundStyle(isHovered ? .primary : .secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain).pointerStyle(.link).onHover { isHovered = $0 }
+        .accessibilityAddTraits(.isLink).accessibilityRemoveTraits(.isButton)
+    }
 }
 
 /// The same notices as in THIRD-PARTY.md.

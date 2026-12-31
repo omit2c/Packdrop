@@ -1,3 +1,4 @@
+import PackdropKit
 import SwiftUI
 
 struct OnboardingTiles: View {
@@ -294,7 +295,7 @@ private struct MiniFinder: View {
                     item(Text(verbatim: "Glider"), image: appIcon)
                         .position(x: width * (phase == 0 ? 0.24 : 0.28),
                                   y: center + (phase == 0 ? -18 : 0))
-                    item(Text(verbatim: "Applications"), image: Image(nsImage: PreviewScene.applicationsIcon).resizable())
+                    item(Text(verbatim: "Applications"), image: Image(nsImage: WindowContent.applicationsIcon).resizable())
                         .position(x: width * (phase < 2 ? 0.79 : 0.72),
                                   y: center + (phase < 2 ? 20 : 0))
                 }
