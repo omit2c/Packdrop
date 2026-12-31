@@ -27,7 +27,7 @@ You need macOS 15 or later. Packdrop was only used on a Mac with Apple silicon a
 1. Download the disk image from the [latest release](https://github.com/omit2c/Packdrop/releases/latest) and open it.
 2. Drag Packdrop onto the Applications folder next to it. Then open Packdrop from your Applications folder.
 
-Packdrop is signed with a Developer ID and notarized by Apple. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.1.dmg` shows the one of your download.
+Packdrop is signed with a Developer ID and notarized by Apple. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.2.dmg` shows the one of your download.
 
 ### Updates
 
