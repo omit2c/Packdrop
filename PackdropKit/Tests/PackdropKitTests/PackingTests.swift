@@ -56,6 +56,35 @@ import Testing
         try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path])
     }
 
+    @Test func findsAndEjectsOnlyTheImageAnAppCameFrom() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let files = FileManager.default, app = folder.appending(path: "source/Tool.app"), other = folder.appending(path: "other/Tool.app")
+        for copy in [app, other] {
+            try files.createDirectory(at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.moveItem(at: try makeApp("Tool"), to: copy)               // the noise makes them two builds
+        }
+        #expect(await InstallerImage.find(for: app) == nil)                      // not signed
+        for copy in [app, other] {
+            try files.removeItem(at: copy.appending(path: "Contents/link"))
+            try files.createDirectory(at: copy.appending(path: "Contents/Resources"), withIntermediateDirectories: true)
+            try files.moveItem(at: copy.appending(path: "Contents/noise"), to: copy.appending(path: "Contents/Resources/noise"))
+            try await quiet.run("/usr/bin/codesign", ["--sign", "-", copy.path])
+        }
+        let image = folder.appending(path: "Tool.dmg"), disk = folder.appending(path: "disk"), installed = folder.appending(path: "Tool.app")
+        try await quiet.run("/usr/bin/hdiutil", ["create", "-srcfolder", app.path, "-fs", "HFS+", image.path])
+        try files.copyItem(at: app, to: installed)
+        #expect(await InstallerImage.find(for: installed) == nil)                // not mounted
+
+        try await quiet.run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", disk.path, image.path])
+        #expect(await InstallerImage.find(for: other) == nil)
+        let found = await InstallerImage.find(for: installed)
+        #expect(found?.file.resolvingSymlinksInPath() == image.resolvingSymlinksInPath())
+        if let found { try await found.eject() } else { try await quiet.run("/usr/bin/hdiutil", ["detach", disk.path]) }
+        #expect(await InstallerImage.find(for: installed) == nil)
+        #expect(files.fileExists(atPath: image.path))
+        try await found?.eject()                                                 // already gone, nothing happens
+    }
+
     @Test func givesTheVolumeAnIcon() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let app = try makeApp("Tool"), disk = folder.appending(path: "disk")

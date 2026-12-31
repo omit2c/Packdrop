@@ -17,7 +17,7 @@ Your contribution is under the [MIT license](LICENSE) like the rest. Please foll
 Code, comments, commit messages and documentation are in English.
 
 - Never change the original app. Work on a copy in a temporary folder, and eject and clean up afterwards, also after an error.
-- Never eject a disk that Packdrop did not mount, and never replace an image without asking.
+- Never eject a disk that Packdrop did not mount, and never replace an image without asking. The only exception is the image Packdrop itself was installed from, and only after asking.
 - Start other programs with a list of arguments, never through a shell.
 - Never store passwords. Keep team IDs out of project files and logs.
 - Packdrop uses only what ships with macOS, and Sparkle for updates of the app. Please open an issue before adding a dependency.

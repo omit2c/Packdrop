@@ -205,16 +205,7 @@ public struct Packer: Sendable {
     }
 
     private static func devices(from work: URL) async -> [String] {
-        guard let output = try? await ToolRunner(log: { _ in }).run("/usr/bin/hdiutil", ["info", "-plist"]),
-              let start = output.range(of: "<?xml"),
-              let info = try? PropertyListSerialization.propertyList(from: Data(output[start.lowerBound...].utf8), format: nil) as? [String: Any]
-        else { return [] }
-        return (info["images"] as? [[String: Any]] ?? [])
-            .filter { image in
-                guard let path = image["image-path"] as? String else { return false }
-                return URL(filePath: path).resolvingSymlinksInPath().path.hasPrefix(work.path + "/")
-            }
-            .compactMap { ($0["system-entities"] as? [[String: Any]])?.compactMap { $0["dev-entry"] as? String }.min { $0.count < $1.count } }
+        await MountedImage.all().filter { $0.file.resolvingSymlinksInPath().path.hasPrefix(work.path + "/") }.map(\.device)
     }
 
     static func freeSpace(_ folder: URL) -> Int64? {

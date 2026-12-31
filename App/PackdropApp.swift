@@ -18,6 +18,7 @@ import UniformTypeIdentifiers
     var body: some Scene {
         DocumentGroup(newDocument: ProjectDocument()) { file in
             MainView(project: file.$document.project, file: file.fileURL)
+                .onAppear(perform: InstallerQuestion.askOnFirstLaunch)
         }
         .defaultSize(width: 1120, height: 700)
         .commands {

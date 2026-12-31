@@ -65,6 +65,7 @@ private struct Onboarding: View {
                     WelcomeSky(isSkipped: isSkipped) {
                         guard !hasLanded else { return }
                         withAnimation(.easeOut(duration: reduceMotion ? 0.2 : 0.45)) { hasLanded = true }
+                        InstallerQuestion.askOnFirstLaunch()        // not during the animation
                     }
                     .transition(.opacity)
                 }

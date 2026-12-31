@@ -7,6 +7,7 @@ A sibling of Glider's welcome window: the same dotted night, but Packdrop's own 
 - It opens by itself, in place of the empty project window, on the first start. Not if a project file was opened or windows were restored.
 - Every way out counts as finished: choosing an app, opening a project, "Start Empty" and closing the window. Quitting before that does not.
 - **Help → Welcome to Packdrop** shows it again at any time, with the animation.
+- On the first start of an installed version, Packdrop asks whether to eject the disk image it came from and move it to the Trash. Here, this waits until the animation has ended. Without the welcome window, it comes with the first project window.
 
 ## The window
 

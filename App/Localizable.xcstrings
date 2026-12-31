@@ -508,6 +508,17 @@
         }
       }
     },
+    "Do you want to eject the disk image and move “%@” to the Trash?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möchtest du das Disk-Image auswerfen und „%@“ in den Papierkorb legen?"
+          }
+        }
+      }
+    },
     "Done": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +739,28 @@
         }
       }
     },
+    "It is still in use, so “%@” was not moved to the Trash.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wird noch benutzt. „%@“ wurde deshalb nicht in den Papierkorb gelegt."
+          }
+        }
+      }
+    },
+    "Keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        }
+      }
+    },
     "License of Sparkle": {
       "extractionState": "manual",
       "localizations": {
@@ -812,6 +845,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach oben"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In den Papierkorb legen"
           }
         }
       }
@@ -944,6 +988,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Packdrop folgt den Dateiformaten des Finders, die zwei Projekte entschlüsselt haben, und aktualisiert sich mit Sparkle."
+          }
+        }
+      }
+    },
+    "Packdrop is installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packdrop ist installiert"
           }
         }
       }
@@ -1219,6 +1274,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Zertifikat „%@“ ist nicht in deinem Schlüsselbund oder abgelaufen."
+          }
+        }
+      }
+    },
+    "The disk image could not be ejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Disk-Image konnte nicht ausgeworfen werden"
+          }
+        }
+      }
+    },
+    "The disk image was ejected. You can delete the file in Finder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Disk-Image wurde ausgeworfen. Du kannst die Datei im Finder löschen."
           }
         }
       }
@@ -1604,6 +1681,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "„%@“ existiert bereits. Möchtest du die Datei ersetzen?"
+          }
+        }
+      }
+    },
+    "“%@” could not be moved to the Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht in den Papierkorb gelegt werden"
           }
         }
       }
