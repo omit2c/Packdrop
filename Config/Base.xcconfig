@@ -9,5 +9,9 @@ PRODUCT_BUNDLE_IDENTIFIER = io.github.omit2c.Packdrop
 // Builds without any certificate.
 CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY = -
-ENABLE_HARDENED_RUNTIME = YES
+// Without a certificate, the hardened runtime does not let Packdrop load Sparkle.
+ENABLE_HARDENED_RUNTIME = $(PACKDROP_HARDENED_RUNTIME_$(CODE_SIGN_IDENTITY:identifier):default=YES)
+PACKDROP_HARDENED_RUNTIME__ = NO
+// Where Packdrop looks for updates. Empty, it does not look at all. Only a release sets it, see docs/releasing.md.
+PACKDROP_FEED_URL =
 #include? "Local.xcconfig"

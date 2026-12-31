@@ -288,6 +288,28 @@
         }
       }
     },
+    "Check for Updates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Updates suchen …"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch nach Updates suchen"
+          }
+        }
+      }
+    },
     "Check settings": {
       "extractionState": "manual",
       "localizations": {
@@ -706,13 +728,24 @@
         }
       }
     },
-    "License of both projects": {
+    "License of Sparkle": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lizenz beider Projekte"
+            "value": "Lizenz von Sparkle"
+          }
+        }
+      }
+    },
+    "License of ds_store and mac_alias": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lizenz von ds_store und mac_alias"
           }
         }
       }
@@ -904,13 +937,13 @@
         }
       }
     },
-    "Packdrop follows the Finder file formats that these projects worked out.": {
+    "Packdrop follows the Finder file formats that two projects worked out, and updates itself with Sparkle.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Packdrop folgt den Dateiformaten des Finders, die diese Projekte entschlüsselt haben."
+            "value": "Packdrop folgt den Dateiformaten des Finders, die zwei Projekte entschlüsselt haben, und aktualisiert sich mit Sparkle."
           }
         }
       }

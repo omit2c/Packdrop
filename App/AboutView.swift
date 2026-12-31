@@ -1,7 +1,11 @@
+import Sparkle
 import SwiftUI
 
 struct AboutView: View {
     static let window = "about"
+    let updater: SPUUpdater?
+    /// Sparkle's own setting. It is changed through Sparkle, which then also cancels a check that is already planned.
+    @AppStorage("SUEnableAutomaticChecks") private var checksForUpdates = false
     @State private var showsAcknowledgements = false
 
     var body: some View {
@@ -13,6 +17,10 @@ struct AboutView: View {
                 .foregroundStyle(.secondary).monospacedDigit().textSelection(.enabled).padding(.top, 2)
             Text("Turns a finished Mac app into a good‑looking disk image.")
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+            if let updater {
+                Toggle("Check for updates automatically", isOn: Binding { checksForUpdates } set: { updater.automaticallyChecksForUpdates = $0 })
+                    .toggleStyle(.checkbox).padding(.top, 18)
+            }
             Button("Acknowledgements") { showsAcknowledgements = true }.glass().padding(.top, 22)
         }
         .padding(.horizontal, 36).padding(.bottom, 28)
@@ -32,14 +40,14 @@ private struct Acknowledgements: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Acknowledgements").font(.headline).accessibilityAddTraits(.isHeader).padding([.horizontal, .top], 20)
-            Text("Packdrop follows the Finder file formats that these projects worked out.")
+            Text("Packdrop follows the Finder file formats that two projects worked out, and updates itself with Sparkle.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 4)
             Form {
-                project("ds_store", "Copyright (c) 2014 Alastair Houghton")
-                project("mac_alias", "Copyright (c) 2014 Alastair Houghton\nCopyright (c) 2022 Russell Keith-Magee")
-                Section("License of both projects") {
-                    Text(verbatim: Self.license).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
-                }
+                project("dmgbuild/ds_store", "Copyright (c) 2014 Alastair Houghton")
+                project("dmgbuild/mac_alias", "Copyright (c) 2014 Alastair Houghton\nCopyright (c) 2022 Russell Keith-Magee")
+                project("sparkle-project/Sparkle", "Copyright (c) 2006-2013 Andy Matuschak and others")
+                Section("License of ds_store and mac_alias") { license(Self.license) }
+                Section("License of Sparkle") { license(Self.sparkleLicense) }
             }
             .formStyle(.grouped)
             HStack {
@@ -52,14 +60,21 @@ private struct Acknowledgements: View {
         .onExitCommand { dismiss() }
     }
 
-    private func project(_ name: String, _ copyright: String) -> some View {
+    private func license(_ text: String) -> some View {
+        Text(verbatim: text).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+    }
+
+    private func project(_ path: String, _ copyright: String) -> some View {
         LabeledContent {
-            Link("GitHub", destination: URL(string: "https://github.com/dmgbuild/\(name)")!)
+            Link("GitHub", destination: URL(string: "https://github.com/\(path)")!)
         } label: {
-            Text(verbatim: name)
+            Text(verbatim: (path as NSString).lastPathComponent)
             Text(verbatim: copyright)
         }
     }
+
+    private static let sparkleLicense = Bundle.main.url(forResource: "Sparkle", withExtension: "txt")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
 
     private static let license = """
         Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:

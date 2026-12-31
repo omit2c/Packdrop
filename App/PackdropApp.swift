@@ -1,10 +1,14 @@
 import PackdropKit
+import Sparkle
 import SwiftUI
 import UniformTypeIdentifiers
 
 @main struct PackdropApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     @AppStorage("WelcomeFinished") private var welcomeFinished = false
+    /// Only released copies have an address to look for updates. One built from source would replace itself with a release.
+    private let updater = (Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String ?? "").isEmpty ? nil
+        : SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil).updater
 
     init() {
         // After welcome, launch into an empty project instead of the Open panel.
@@ -17,7 +21,10 @@ import UniformTypeIdentifiers
         }
         .defaultSize(width: 1120, height: 700)
         .commands {
-            CommandGroup(replacing: .appInfo) { AboutCommand() }
+            CommandGroup(replacing: .appInfo) {
+                AboutCommand()
+                if let updater { Button("Check for Updates…") { updater.checkForUpdates() } }
+            }
             CommandGroup(after: .saveItem) { ProjectCommands() }
             CommandGroup(after: .help) { WelcomeCommand(delegate: delegate) }
             InspectorCommands()
@@ -32,7 +39,7 @@ import UniformTypeIdentifiers
         .restorationBehavior(.disabled)
         .commandsRemoved()
 
-        Window("About Packdrop", id: AboutView.window) { AboutView() }
+        Window("About Packdrop", id: AboutView.window) { AboutView(updater: updater) }
             .windowStyle(.hiddenTitleBar).windowResizability(.contentSize).defaultPosition(.center)
             .defaultLaunchBehavior(.suppressed).restorationBehavior(.disabled)
             .commandsRemoved()                              // it belongs in the app menu only

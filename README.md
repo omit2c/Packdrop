@@ -29,6 +29,12 @@ You need macOS 15 or later. Packdrop was only used on a Mac with Apple silicon a
 
 Packdrop is signed with a Developer ID and notarized by Apple. Its checksum is on the release page, and `shasum -a 256 Packdrop-0.1.1.dmg` shows the one of your download.
 
+### Updates
+
+Versions after 0.1.1 can update themselves. Packdrop asks before it looks for updates, and installs none without your click. To look right away, choose **Packdrop → Check for Updates…**. You can turn the daily check on and off in **About Packdrop**.
+
+GitHub then sees your IP address and the version of Packdrop. Packdrop sends nothing else about your Mac. A copy that you build yourself does not look for updates.
+
 ## Command line
 
 The tool reads the same project file:
@@ -73,4 +79,4 @@ Problems, ideas, translations and code are welcome, see [CONTRIBUTING.md](CONTRI
 
 ## License
 
-[MIT](LICENSE). Packdrop follows file formats that two other projects worked out, see [THIRD-PARTY.md](THIRD-PARTY.md).
+[MIT](LICENSE). Packdrop follows file formats that two other projects worked out, and updates itself with [Sparkle](https://sparkle-project.org), see [THIRD-PARTY.md](THIRD-PARTY.md).

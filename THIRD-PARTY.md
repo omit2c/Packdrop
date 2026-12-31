@@ -1,6 +1,14 @@
 # Third-party notices
 
-Packdrop contains no code from these projects, but its Swift code for `.DS_Store` files and aliases follows the formats they worked out.
+## Sparkle
+
+https://github.com/sparkle-project/Sparkle
+
+Packdrop contains Sparkle, which installs its updates. Its license is in [App/Sparkle.txt](App/Sparkle.txt).
+
+# File formats
+
+Packdrop contains no code from the following projects, but its Swift code for `.DS_Store` files and aliases follows the formats they worked out.
 
 ## ds_store
 

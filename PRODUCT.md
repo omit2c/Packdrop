@@ -7,7 +7,7 @@
 macos
 
 ## Stack
-SwiftUI, Swift 6, macOS 15 or later. No third-party packages.
+SwiftUI, Swift 6, macOS 15 or later. Sparkle for updates of the app is the only third-party package.
 
 ## Users
 Developers who distribute finished Mac apps outside the App Store. They pack a new version every few weeks, on their Mac or in CI.

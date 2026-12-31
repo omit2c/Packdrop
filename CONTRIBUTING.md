@@ -20,7 +20,7 @@ Code, comments, commit messages and documentation are in English.
 - Never eject a disk that Packdrop did not mount, and never replace an image without asking.
 - Start other programs with a list of arguments, never through a shell.
 - Never store passwords. Keep team IDs out of project files and logs.
-- Packdrop uses only what ships with macOS. Please open an issue before adding a dependency.
+- Packdrop uses only what ships with macOS, and Sparkle for updates of the app. Please open an issue before adding a dependency.
 - Add a test where there is behavior to test. Tests use temporary folders and need no certificate.
 - Commit no team IDs, certificate names or home folder paths. Put your signing settings in `Config/Local.xcconfig`, which Git ignores.
 

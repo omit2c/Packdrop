@@ -17,6 +17,12 @@
 			</array>
 		</dict>
 	</array>
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>$(PACKDROP_FEED_URL)</string>
+	<key>SUPublicEDKey</key>
+	<string>BzW+zTmhbAZYSByxwHmWg7TyRFbX4RH2Ve5AaZv2xSg=</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
